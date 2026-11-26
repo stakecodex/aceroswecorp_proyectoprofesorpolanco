@@ -85,6 +85,7 @@
 
                     <ImageView
                         style="@style/TileIcono"
+                        android:importantForAccessibility="no"
                         android:src="@drawable/ic_nueva_cotizacion"
                         app:tint="#FFFFFF" />
 
@@ -100,6 +101,7 @@
 
                     <ImageView
                         style="@style/TileIcono"
+                        android:importantForAccessibility="no"
                         android:src="@drawable/ic_inventario" />
 
                     <TextView
@@ -122,6 +124,7 @@
 
                     <ImageView
                         style="@style/TileIcono"
+                        android:importantForAccessibility="no"
                         android:src="@drawable/ic_cotizaciones" />
 
                     <TextView
@@ -136,6 +139,7 @@
 
                     <ImageView
                         style="@style/TileIcono"
+                        android:importantForAccessibility="no"
                         android:src="@drawable/ic_clientes" />
 
                     <TextView

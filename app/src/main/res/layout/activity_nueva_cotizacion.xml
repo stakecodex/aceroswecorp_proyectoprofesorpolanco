@@ -22,7 +22,6 @@
 
             <TextView
                 style="@style/EtiquetaCampo"
-                android:labelFor="@+id/input_quote_client"
                 android:text="CLIENTE" />
 
             <EditText
@@ -53,7 +52,6 @@
             <TextView
                 style="@style/EtiquetaCampo"
                 android:layout_marginTop="14dp"
-                android:labelFor="@+id/input_quote_quantity"
                 android:text="CANTIDAD" />
 
             <EditText
@@ -83,7 +81,6 @@
             <TextView
                 style="@style/EtiquetaCampo"
                 android:layout_marginTop="14dp"
-                android:labelFor="@+id/input_quote_notes"
                 android:text="DESCRIPCIÓN / NOTAS" />
 
             <EditText
