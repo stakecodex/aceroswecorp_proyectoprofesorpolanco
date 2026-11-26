@@ -3,4 +3,7 @@
     <string name="header_brand">ACEROS WE-CORP</string>
     <string name="cerrar_sesion">Cerrar sesión</string>
     <string name="sin_dato">—</string>
+    <string name="fila_cotizaciones"><font face="sans-serif-medium">Gestión de cotizaciones</font>\n<small><font color="#8C98A4">Seguimiento por vendedor y estado</font></small></string>
+    <string name="fila_reportes"><font face="sans-serif-medium">Reportes</font>\n<small><font color="#8C98A4">Conversión, montos y vencimientos</font></small></string>
+    <string name="fila_usuarios"><font face="sans-serif-medium">Usuarios</font>\n<small><font color="#8C98A4">Vendedores habilitados en la app</font></small></string>
 </resources>

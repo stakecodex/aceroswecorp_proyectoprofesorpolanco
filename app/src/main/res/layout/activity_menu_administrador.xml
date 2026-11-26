@@ -8,18 +8,6 @@
 
     <include layout="@layout/include_screen_header_menu" />
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="20dp"
-        android:paddingTop="18dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="10dp"
-        android:text="Menú Administrador"
-        android:textColor="#FFFFFF"
-        android:textSize="22sp"
-        android:textStyle="bold" />
-
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -29,20 +17,90 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingStart="20dp"
+            android:paddingTop="18dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="20dp">
 
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="68dp" android:layout_marginEnd="6dp" android:layout_weight="1" android:background="@drawable/bg_tarjeta" android:gravity="center_vertical" android:padding="12dp" android:text="18&#10;Cotizaciones pendientes" android:textColor="#C2570E" android:textSize="12sp" />
-                <TextView android:layout_width="0dp" android:layout_height="68dp" android:layout_marginStart="6dp" android:layout_weight="1" android:background="@drawable/bg_tarjeta" android:gravity="center_vertical" android:padding="12dp" android:text="4&#10;Usuarios activos" android:textColor="#F0821E" android:textSize="12sp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    style="@style/TarjetaResumen"
+                    android:layout_marginEnd="6dp">
+
+                    <TextView
+                        style="@style/ResumenNumero"
+                        android:text="@string/sin_dato" />
+
+                    <TextView
+                        style="@style/ResumenEtiqueta"
+                        android:text="Cotizaciones vigentes" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/TarjetaResumen"
+                    android:layout_marginStart="6dp">
+
+                    <TextView
+                        style="@style/ResumenNumero"
+                        android:text="@string/sin_dato"
+                        android:textColor="#F3C178" />
+
+                    <TextView
+                        style="@style/ResumenEtiqueta"
+                        android:text="Vencen hoy" />
+                </LinearLayout>
             </LinearLayout>
 
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="GESTIÓN" android:textColor="#8C98A4" android:textSize="11sp" android:textStyle="bold" />
-            <TextView android:id="@+id/admin_quotes" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="8dp" android:background="@drawable/bg_tarjeta_interactiva" android:clickable="true" android:focusable="true" android:gravity="center_vertical" android:padding="14dp" android:text="▤   Gestión de cotizaciones   ›" android:textColor="#FFFFFF" android:textSize="13sp" />
-            <TextView android:id="@+id/admin_reports" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="8dp" android:background="@drawable/bg_tarjeta_interactiva" android:clickable="true" android:focusable="true" android:gravity="center_vertical" android:padding="14dp" android:text="♙   Reportes   ›" android:textColor="#FFFFFF" android:textSize="13sp" />
-            <TextView android:id="@+id/admin_users" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="8dp" android:background="@drawable/bg_tarjeta_interactiva" android:clickable="true" android:focusable="true" android:gravity="center_vertical" android:padding="14dp" android:text="⚙   Usuarios   ›" android:textColor="#FFFFFF" android:textSize="13sp" />
+            <TextView
+                style="@style/EtiquetaSeccion"
+                android:layout_marginTop="22dp"
+                android:layout_marginBottom="2dp"
+                android:text="GESTIÓN" />
 
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="ÚLTIMAS COTIZACIONES" android:textColor="#8C98A4" android:textSize="11sp" android:textStyle="bold" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/bg_tarjeta" android:padding="12dp" android:text="FERRETERÍA CENTRAL S.A. · $28,500.00&#10;CONSTRUCTORA DEL NORTE · $18,945.00" android:textColor="#F0821E" android:textSize="12sp" />
+            <TextView
+                android:id="@+id/admin_quotes"
+                style="@style/FilaGestion"
+                android:drawableStart="@drawable/ic_fila_cotizaciones"
+                android:text="@string/fila_cotizaciones" />
+
+            <TextView
+                android:id="@+id/admin_reports"
+                style="@style/FilaGestion"
+                android:drawableStart="@drawable/ic_fila_reportes"
+                android:text="@string/fila_reportes" />
+
+            <TextView
+                android:id="@+id/admin_users"
+                style="@style/FilaGestion"
+                android:drawableStart="@drawable/ic_fila_usuarios"
+                android:text="@string/fila_usuarios" />
+
+            <TextView
+                style="@style/EtiquetaSeccion"
+                android:layout_marginTop="22dp"
+                android:text="ÚLTIMAS EMITIDAS" />
+
+            <TextView
+                android:id="@+id/admin_latest_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="9dp"
+                android:background="@drawable/bg_tarjeta_chica"
+                android:padding="13dp"
+                android:text="Sin cotizaciones aún"
+                android:textColor="#8C98A4"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:id="@+id/admin_latest_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
         </LinearLayout>
     </ScrollView>
 

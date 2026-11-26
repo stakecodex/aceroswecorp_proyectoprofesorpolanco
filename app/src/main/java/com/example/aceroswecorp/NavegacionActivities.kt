@@ -12,6 +12,7 @@ import android.view.LayoutInflater
 import android.widget.Button
 import android.widget.ArrayAdapter
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.Spinner
 import android.widget.TextView
@@ -204,6 +205,11 @@ class MenuPrincipal : PantallaNavegableActivity() {
 class MenuAdministradorActivity : PantallaNavegableActivity() {
     override val layoutId = R.layout.activity_menu_administrador
 
+    private val repositorio by lazy { RepositorioDatos() }
+    private var quotesListener: ListenerRegistration? = null
+    private var ultimas: List<Cotizacion> = emptyList()
+    private val nombresVendedores = mutableMapOf<String, String>()
+
     override fun pantallaInicio(): Class<out AppCompatActivity> =
         MenuAdministradorActivity::class.java
 
@@ -225,6 +231,60 @@ class MenuAdministradorActivity : PantallaNavegableActivity() {
                 Toast.LENGTH_SHORT
             ).show()
         }
+        observarUltimas()
+    }
+
+    override fun onDestroy() {
+        quotesListener?.remove()
+        super.onDestroy()
+    }
+
+    private fun observarUltimas() {
+        if (FirebaseAuth.getInstance().currentUser == null) return
+        quotesListener = repositorio.observarCotizaciones(
+            vendedorUid = null,
+            onResult = { items ->
+                ultimas = items.take(MAXIMO_ULTIMAS)
+                mostrarUltimas()
+                ultimas.map(Cotizacion::vendedorUid)
+                    .distinct()
+                    .filter { it.isNotBlank() && it !in nombresVendedores }
+                    .forEach(::cargarNombreVendedor)
+            },
+            onError = { error -> avisarErrorResumen(error) }
+        )
+    }
+
+    private fun cargarNombreVendedor(uid: String) {
+        repositorio.cargarPerfil(
+            uid,
+            onResult = { perfil ->
+                perfil?.nombre?.takeIf(String::isNotBlank)?.let { nombre ->
+                    nombresVendedores[uid] = nombre
+                    mostrarUltimas()
+                }
+            },
+            onError = { error -> Log.e("AcerosWeCorp", "No se pudo cargar el vendedor.", error) }
+        )
+    }
+
+    private fun mostrarUltimas() {
+        findViewById<View>(R.id.admin_latest_empty).visibility =
+            if (ultimas.isEmpty()) View.VISIBLE else View.GONE
+        val lista = findViewById<LinearLayout>(R.id.admin_latest_list)
+        lista.removeAllViews()
+        ultimas.forEach { cotizacion ->
+            val fila = layoutInflater.inflate(R.layout.row_ultima_cotizacion, lista, false)
+            fila.findViewById<TextView>(R.id.latest_client).text = cotizacion.cliente
+            fila.findViewById<TextView>(R.id.latest_seller).text =
+                nombresVendedores[cotizacion.vendedorUid] ?: SIN_DATO
+            fila.findViewById<TextView>(R.id.latest_total).text = formatearMoneda(cotizacion.total)
+            lista.addView(fila)
+        }
+    }
+
+    private companion object {
+        const val MAXIMO_ULTIMAS = 2
     }
 }
 
