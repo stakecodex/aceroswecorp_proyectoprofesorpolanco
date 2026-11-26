@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/screen_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -7,18 +8,6 @@
     android:orientation="vertical">
 
     <include layout="@layout/include_screen_header_menu" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="20dp"
-        android:paddingTop="18dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="10dp"
-        android:text="Menú Ventas"
-        android:textColor="#FFFFFF"
-        android:textSize="22sp"
-        android:textStyle="bold" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -29,97 +18,170 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="ACCESOS"
-                android:textColor="#8C98A4"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <Button
-                android:id="@+id/button_new_quote"
-                android:layout_width="match_parent"
-                android:layout_height="70dp"
-                android:layout_marginTop="10dp"
-                android:backgroundTint="#C2570E"
-                android:gravity="start|center_vertical"
-                android:text="＋  NUEVA COTIZACIÓN"
-                android:textColor="#FFFFFF"
-                android:textStyle="bold" />
-
-            <Button
-                android:id="@+id/button_inventory"
-                android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:layout_marginTop="8dp"
-                android:backgroundTint="#1A222B"
-                android:gravity="start|center_vertical"
-                android:text="⌕  CONSULTA INVENTARIO"
-                android:textColor="#F0821E"
-                android:textStyle="bold" />
-
-            <Button
-                android:id="@+id/button_my_quotes"
-                android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:layout_marginTop="8dp"
-                android:backgroundTint="#1A222B"
-                android:gravity="start|center_vertical"
-                android:text="▤  MIS COTIZACIONES"
-                android:textColor="#FFFFFF"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="GESTIÓN DE CLIENTES"
-                android:textColor="#8C98A4"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <Button
-                android:id="@+id/button_clients"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_marginTop="8dp"
-                android:backgroundTint="#1A222B"
-                android:gravity="start|center_vertical"
-                android:text="♙  CLIENTES"
-                android:textColor="#FFFFFF" />
+            android:paddingStart="20dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="20dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@drawable/bg_tarjeta_chica"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="11dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="11dp">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_wifi" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="9dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Catálogo sincronizado"
+                        android:textColor="#8FD6A4"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/menu_catalog_updated"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Última actualización: —"
+                        android:textColor="#8C98A4"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/EtiquetaSeccion"
                 android:layout_marginTop="20dp"
+                android:text="ACCIONES" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="68dp"
+                <LinearLayout
+                    android:id="@+id/button_new_quote"
+                    style="@style/TileAccion"
                     android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_tarjeta"
-                    android:gravity="center_vertical"
-                    android:padding="12dp"
-                    android:text="3\nCotizaciones del día"
-                    android:textColor="#F0821E"
-                    android:textSize="12sp" />
+                    android:background="@drawable/bg_tile_principal">
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="68dp"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_tarjeta"
-                    android:gravity="center_vertical"
-                    android:padding="12dp"
-                    android:text="1\nPendiente"
-                    android:textColor="#FFFFFF"
-                    android:textSize="12sp" />
+                    <ImageView
+                        style="@style/TileIcono"
+                        android:src="@drawable/ic_nueva_cotizacion"
+                        app:tint="#FFFFFF" />
+
+                    <TextView
+                        style="@style/TileEtiqueta"
+                        android:text="NUEVA\nCOTIZACIÓN" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/button_inventory"
+                    style="@style/TileAccion"
+                    android:layout_marginStart="6dp">
+
+                    <ImageView
+                        style="@style/TileIcono"
+                        android:src="@drawable/ic_inventario" />
+
+                    <TextView
+                        style="@style/TileEtiqueta"
+                        android:text="CONSULTAR\nINVENTARIO" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/button_my_quotes"
+                    style="@style/TileAccion"
+                    android:layout_marginEnd="6dp">
+
+                    <ImageView
+                        style="@style/TileIcono"
+                        android:src="@drawable/ic_cotizaciones" />
+
+                    <TextView
+                        style="@style/TileEtiqueta"
+                        android:text="MIS\nCOTIZACIONES" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/button_clients"
+                    style="@style/TileAccion"
+                    android:layout_marginStart="6dp">
+
+                    <ImageView
+                        style="@style/TileIcono"
+                        android:src="@drawable/ic_clientes" />
+
+                    <TextView
+                        style="@style/TileEtiqueta"
+                        android:text="CLIENTES" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/EtiquetaSeccion"
+                android:layout_marginTop="24dp"
+                android:text="RESUMEN DEL DÍA" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    style="@style/TarjetaResumen"
+                    android:layout_marginEnd="6dp">
+
+                    <TextView
+                        android:id="@+id/menu_quotes_today"
+                        style="@style/ResumenNumero"
+                        android:text="@string/sin_dato" />
+
+                    <TextView
+                        style="@style/ResumenEtiqueta"
+                        android:text="Cotizaciones emitidas" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/TarjetaResumen"
+                    android:layout_marginStart="6dp">
+
+                    <TextView
+                        style="@style/ResumenNumero"
+                        android:text="@string/sin_dato" />
+
+                    <TextView
+                        style="@style/ResumenEtiqueta"
+                        android:text="Por vencer" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

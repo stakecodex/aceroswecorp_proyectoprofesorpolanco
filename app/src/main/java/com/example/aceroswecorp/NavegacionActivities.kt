@@ -5,6 +5,8 @@ import android.graphics.Color
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.text.format.DateUtils
+import android.util.Log
 import android.view.View
 import android.view.LayoutInflater
 import android.widget.Button
@@ -138,6 +140,13 @@ abstract class PantallaNavegableActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
+    protected fun avisarErrorResumen(error: Exception) {
+        Log.e("AcerosWeCorp", "No se pudo cargar el resumen.", error)
+        if (FirebaseAuth.getInstance().currentUser != null) {
+            Toast.makeText(this, "No se pudo cargar el resumen.", Toast.LENGTH_LONG).show()
+        }
+    }
+
     protected fun bindNavigation(viewId: Int, destination: Class<out AppCompatActivity>) {
         findViewById<View?>(viewId)?.setOnClickListener {
             if (destination != javaClass) {
@@ -150,6 +159,10 @@ abstract class PantallaNavegableActivity : AppCompatActivity() {
 class MenuPrincipal : PantallaNavegableActivity() {
     override val layoutId = R.layout.activity_menu_ventas
 
+    private val repositorio by lazy { RepositorioDatos() }
+    private var productsListener: ListenerRegistration? = null
+    private var quotesListener: ListenerRegistration? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         configurarCerrarSesion()
@@ -157,6 +170,34 @@ class MenuPrincipal : PantallaNavegableActivity() {
         bindNavigation(R.id.button_inventory, ConsultaInventarioActivity::class.java)
         bindNavigation(R.id.button_my_quotes, MisCotizacionesActivity::class.java)
         bindNavigation(R.id.button_clients, NuevaCotizacionActivity::class.java)
+        observarResumen()
+    }
+
+    override fun onDestroy() {
+        productsListener?.remove()
+        quotesListener?.remove()
+        super.onDestroy()
+    }
+
+    private fun observarResumen() {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        productsListener = repositorio.observarProductos(
+            onResult = { productos ->
+                val ultima = productos.mapNotNull { it.actualizadoEn?.toDate() }.maxOrNull()
+                findViewById<TextView>(R.id.menu_catalog_updated).text =
+                    "Última actualización: ${ultima?.let(::formatearMomento) ?: SIN_DATO}"
+            },
+            onError = { error -> avisarErrorResumen(error) }
+        )
+        quotesListener = repositorio.observarCotizaciones(
+            vendedorUid = uid,
+            onResult = { cotizaciones ->
+                findViewById<TextView>(R.id.menu_quotes_today).text = cotizaciones.count {
+                    it.creadoEn?.let { fecha -> DateUtils.isToday(fecha.toDate().time) } == true
+                }.toString()
+            },
+            onError = { error -> avisarErrorResumen(error) }
+        )
     }
 }
 
