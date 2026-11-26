@@ -1,7 +1,6 @@
 package com.example.aceroswecorp
 
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -552,17 +551,12 @@ class MisCotizacionesActivity : PantallaNavegableActivity() {
 
     private fun showQuotes(status: String) {
         estadoSeleccionado = status
-        val selectedColor = Color.parseColor("#D95708")
-        val defaultColor = Color.parseColor("#1B252E")
         mapOf(
             "pendiente" to R.id.filter_pending,
             "aprobada" to R.id.filter_approved,
             "rechazada" to R.id.filter_rejected
         ).forEach { (key, buttonId) ->
-            findViewById<Button>(buttonId).backgroundTintList =
-                android.content.res.ColorStateList.valueOf(
-                    if (key == status) selectedColor else defaultColor
-                )
+            findViewById<Button>(buttonId).isSelected = key == status
         }
         filtrarCotizaciones()
     }

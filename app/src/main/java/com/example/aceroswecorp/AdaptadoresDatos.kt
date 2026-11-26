@@ -55,8 +55,11 @@ class CotizacionAdapter(context: Context) : BaseAdapter() {
         val descripcion = cotizacion.items.joinToString { item ->
             "${item.productoNombre} · ${item.cantidad} ${item.codigoProducto}"
         }.ifBlank { "Sin productos" }
-        view.findViewById<TextView>(R.id.quote_title).text =
-            "COT-$folio · ${cotizacion.estado.replaceFirstChar(Char::uppercase)}"
+        view.findViewById<TextView>(R.id.quote_title).text = "COT-$folio"
+        view.findViewById<TextView>(R.id.quote_status).apply {
+            text = cotizacion.estado.replaceFirstChar(Char::uppercase)
+            aplicarEtiqueta(etiquetaDeEstado(cotizacion.estado))
+        }
         view.findViewById<TextView>(R.id.quote_client).text = cotizacion.cliente
         view.findViewById<TextView>(R.id.quote_items).text = descripcion
         view.findViewById<TextView>(R.id.quote_total).text = formatearMoneda(cotizacion.total)

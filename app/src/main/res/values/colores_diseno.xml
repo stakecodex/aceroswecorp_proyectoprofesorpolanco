@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="etiqueta_verde_fondo">#16301F</color>
+    <color name="etiqueta_verde_texto">#8FD6A4</color>
+    <color name="etiqueta_ambar_fondo">#3A2A12</color>
+    <color name="etiqueta_ambar_texto">#F3C178</color>
+    <color name="etiqueta_roja_fondo">#3A1A1A</color>
+    <color name="etiqueta_roja_texto">#F09A9A</color>
+    <color name="etiqueta_neutra_fondo">#2B343D</color>
+    <color name="etiqueta_neutra_texto">#B6C2CE</color>
+</resources>
