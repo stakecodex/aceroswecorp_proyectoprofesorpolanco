@@ -11,7 +11,9 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,6 +21,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.storage.FirebaseStorage
 import com.google.firebase.storage.StorageMetadata
 import org.json.JSONException
@@ -27,6 +30,8 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.time.YearMonth
+import java.time.ZoneId
 import java.util.UUID
 import java.util.concurrent.Executors
 
@@ -58,6 +63,8 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var locationListener: LocationListener? = null
     private var locationTimeout: Runnable? = null
+    private val repositorio by lazy { RepositorioDatos() }
+    private var quotesListener: ListenerRegistration? = null
 
     override fun pantallaInicio(): Class<out AppCompatActivity> =
         MenuAdministradorActivity::class.java
@@ -85,12 +92,49 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
         findViewById<Button>(R.id.button_open_website).setOnClickListener {
             abrirReferenciaWeb()
         }
+        observarVentas()
     }
 
     override fun onDestroy() {
+        quotesListener?.remove()
         detenerSolicitudUbicacion()
         networkExecutor.shutdownNow()
         super.onDestroy()
+    }
+
+    private fun observarVentas() {
+        if (FirebaseAuth.getInstance().currentUser == null) return
+        quotesListener = repositorio.observarCotizaciones(
+            vendedorUid = null,
+            onResult = { cotizaciones ->
+                mostrarTotalDelMes(cotizaciones)
+                mostrarDocumentos(cotizaciones.take(MAXIMO_DOCUMENTOS))
+            },
+            onError = { error -> mostrarError("No se pudieron cargar las cotizaciones.", error) }
+        )
+    }
+
+    private fun mostrarTotalDelMes(cotizaciones: List<Cotizacion>) {
+        val zona = ZoneId.systemDefault()
+        val total = totalAprobadoDelMes(cotizaciones, YearMonth.now(zona), zona)
+        findViewById<TextView>(R.id.sales_month_total).text =
+            "${total?.let(::formatearMoneda) ?: SIN_DATO}\nAprobado del mes"
+    }
+
+    private fun mostrarDocumentos(cotizaciones: List<Cotizacion>) {
+        findViewById<TextView>(R.id.sales_documents_empty).apply {
+            text = "Sin cotizaciones aún"
+            visibility = if (cotizaciones.isEmpty()) View.VISIBLE else View.GONE
+        }
+        val lista = findViewById<LinearLayout>(R.id.sales_documents_list)
+        val adaptador = CotizacionAdapter(this).apply { actualizar(cotizaciones) }
+        lista.removeAllViews()
+        cotizaciones.forEachIndexed { posicion, cotizacion ->
+            val fila = adaptador.getView(posicion, null, lista)
+            val fecha = cotizacion.creadoEn?.toDate()?.let(::formatearFecha) ?: SIN_DATO
+            fila.findViewById<TextView>(R.id.quote_items).text = "$fecha · Documento: $SIN_DATO"
+            lista.addView(fila)
+        }
     }
 
     private fun subirFoto(bitmap: Bitmap) {
@@ -296,6 +340,7 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
     }
 
     private companion object {
+        const val MAXIMO_DOCUMENTOS = 4
         const val EXCHANGE_RATE_URL = "https://open.er-api.com/v6/latest/USD"
         const val NETWORK_TIMEOUT_MILLIS = 10_000
         const val LOCATION_TIMEOUT_MILLIS = 15_000L

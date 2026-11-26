@@ -41,6 +41,9 @@ internal fun etiquetaDeStock(stock: Double): EstiloEtiqueta = when {
 internal fun formatearCantidad(valor: Double): String =
     NumberFormat.getNumberInstance(Locale.forLanguageTag("es-CL")).format(valor)
 
+internal fun formatearFecha(fecha: Date): String =
+    SimpleDateFormat("dd-MM-yyyy", Locale.forLanguageTag("es-CL")).format(fecha)
+
 internal fun formatearMomento(fecha: Date): String {
     val patron = if (DateUtils.isToday(fecha.time)) "'hoy' HH:mm" else "dd-MM HH:mm"
     return SimpleDateFormat(patron, Locale.forLanguageTag("es-CL")).format(fecha)
