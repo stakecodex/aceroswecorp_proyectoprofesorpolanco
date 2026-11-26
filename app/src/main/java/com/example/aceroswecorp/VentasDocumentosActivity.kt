@@ -32,6 +32,7 @@ import java.util.concurrent.Executors
 
 class VentasDocumentosActivity : PantallaNavegableActivity() {
     override val layoutId = R.layout.activity_ventas_documentos
+    override val tituloPantalla = "VENTAS Y DOCUMENTOS"
 
     private val cameraLauncher = registerForActivityResult(
         ActivityResultContracts.TakePicturePreview()

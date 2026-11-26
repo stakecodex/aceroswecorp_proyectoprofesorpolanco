@@ -48,6 +48,8 @@ internal fun AppCompatActivity.applySystemBarInsets() {
 abstract class PantallaNavegableActivity : AppCompatActivity() {
     protected abstract val layoutId: Int
 
+    protected open val tituloPantalla: String = ""
+
     protected open fun pantallaInicio(): Class<out AppCompatActivity> =
         MenuPrincipal::class.java
 
@@ -62,6 +64,7 @@ abstract class PantallaNavegableActivity : AppCompatActivity() {
         setContentView(layoutId)
         applySystemBarInsets()
 
+        findViewById<TextView?>(R.id.header_title)?.text = tituloPantalla
         findViewById<View?>(R.id.screen_back)?.setOnClickListener { finish() }
         bindNavigation(R.id.nav_inicio, pantallaInicio())
         findViewById<View?>(R.id.nav_clientes)?.setOnClickListener {
@@ -93,7 +96,7 @@ abstract class PantallaNavegableActivity : AppCompatActivity() {
                         mostrarError("Tu perfil no está disponible o está desactivado.")
                         volverAlLogin()
                     } else {
-                        findViewById<TextView>(R.id.header_subtitle).text =
+                        findViewById<TextView?>(R.id.header_subtitle)?.text =
                             "${perfil.nombre} · ${perfil.rol.replaceFirstChar(Char::uppercase)}"
                     }
                 },
@@ -186,6 +189,7 @@ class MenuAdministradorActivity : PantallaNavegableActivity() {
 
 class NuevaCotizacionActivity : PantallaNavegableActivity() {
     override val layoutId = R.layout.activity_nueva_cotizacion
+    override val tituloPantalla = "NUEVA COTIZACIÓN"
 
     private val repositorio by lazy { RepositorioDatos() }
     private var productsListener: ListenerRegistration? = null
@@ -315,6 +319,7 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
 
 class ConsultaInventarioActivity : PantallaNavegableActivity() {
     override val layoutId = R.layout.activity_consulta_inventario
+    override val tituloPantalla = "INVENTARIO"
 
     private val repositorio by lazy { RepositorioDatos() }
     private var productos: List<Producto> = emptyList()
@@ -399,6 +404,7 @@ class ConsultaInventarioActivity : PantallaNavegableActivity() {
 
 class MisCotizacionesActivity : PantallaNavegableActivity() {
     override val layoutId = R.layout.activity_mis_cotizaciones
+    override val tituloPantalla = "MIS COTIZACIONES"
 
     private val repositorio by lazy { RepositorioDatos() }
     private var quotesListener: ListenerRegistration? = null
@@ -491,6 +497,7 @@ class MisCotizacionesActivity : PantallaNavegableActivity() {
 
 class HistorialCotizacionesActivity : PantallaNavegableActivity() {
     override val layoutId = R.layout.activity_historial_cotizaciones
+    override val tituloPantalla = "HISTORIAL DE COTIZACIONES"
 
     private val repositorio by lazy { RepositorioDatos() }
     private var quotesListener: ListenerRegistration? = null
@@ -593,6 +600,7 @@ class HistorialCotizacionesActivity : PantallaNavegableActivity() {
 
 class HistorialInventarioActivity : PantallaNavegableActivity() {
     override val layoutId = R.layout.activity_historial_inventario
+    override val tituloPantalla = "HISTORIAL DE INVENTARIO"
 
     private val repositorio by lazy { RepositorioDatos() }
     private var productsListener: ListenerRegistration? = null

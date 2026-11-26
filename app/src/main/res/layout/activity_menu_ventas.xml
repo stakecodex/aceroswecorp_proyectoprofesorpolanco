@@ -6,7 +6,7 @@
     android:background="#10161D"
     android:orientation="vertical">
 
-    <include layout="@layout/include_screen_header" />
+    <include layout="@layout/include_screen_header_menu" />
 
     <TextView
         android:layout_width="match_parent"

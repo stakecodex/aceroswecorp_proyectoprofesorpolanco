@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="header_brand">ACEROS WE-CORP</string>
+    <string name="cerrar_sesion">Cerrar sesión</string>
+    <string name="sin_dato">—</string>
+</resources>
