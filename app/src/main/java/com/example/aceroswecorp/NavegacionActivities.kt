@@ -423,6 +423,7 @@ class ConsultaInventarioActivity : PantallaNavegableActivity() {
 
     private val repositorio by lazy { RepositorioDatos() }
     private var productos: List<Producto> = emptyList()
+    private var catalogoCargado = false
     private var productsListener: ListenerRegistration? = null
     private lateinit var adapter: ProductoAdapter
     private var categoriaSeleccionada = "Todas las categorías"
@@ -467,6 +468,7 @@ class ConsultaInventarioActivity : PantallaNavegableActivity() {
         productsListener = repositorio.observarProductos(
             onResult = { items ->
                 productos = items
+                catalogoCargado = true
                 val categories = listOf("Todas las categorías") +
                     items.map { it.categoria }.filter(String::isNotBlank).distinct().sorted()
                 val current = categorySpinner.selectedItem?.toString()
@@ -491,14 +493,25 @@ class ConsultaInventarioActivity : PantallaNavegableActivity() {
 
     private fun filtrar(texto: String) {
         val term = texto.trim().lowercase()
-        adapter.actualizar(productos.filter { producto ->
+        val visibles = productos.filter { producto ->
             val matchesText = term.isBlank() ||
                 producto.nombre.lowercase().contains(term) ||
                 producto.codigo.lowercase().contains(term)
             val matchesCategory = categoriaSeleccionada == "Todas las categorías" ||
                 producto.categoria == categoriaSeleccionada
             matchesText && matchesCategory
-        })
+        }
+        adapter.actualizar(visibles)
+        mostrarContador(visibles.size)
+    }
+
+    private fun mostrarContador(cantidad: Int) {
+        if (!catalogoCargado) return
+        val unidad = if (cantidad == 1) "producto" else "productos"
+        findViewById<TextView>(R.id.inventory_count).apply {
+            text = "$cantidad $unidad · precios netos"
+            visibility = View.VISIBLE
+        }
     }
 }
 

@@ -5,11 +5,13 @@ import android.text.format.DateUtils
 import android.widget.TextView
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
+import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 internal const val SIN_DATO = "—"
+internal const val UMBRAL_STOCK_BAJO = 10.0
 
 internal enum class EstiloEtiqueta(@param:ColorRes val fondo: Int, @param:ColorRes val texto: Int) {
     VERDE(R.color.etiqueta_verde_fondo, R.color.etiqueta_verde_texto),
@@ -29,6 +31,15 @@ internal fun etiquetaDeEstado(estado: String): EstiloEtiqueta = when (estado.low
     "rechazada" -> EstiloEtiqueta.ROJA
     else -> EstiloEtiqueta.NEUTRA
 }
+
+internal fun etiquetaDeStock(stock: Double): EstiloEtiqueta = when {
+    stock <= 0.0 -> EstiloEtiqueta.ROJA
+    stock <= UMBRAL_STOCK_BAJO -> EstiloEtiqueta.AMBAR
+    else -> EstiloEtiqueta.VERDE
+}
+
+internal fun formatearCantidad(valor: Double): String =
+    NumberFormat.getNumberInstance(Locale.forLanguageTag("es-CL")).format(valor)
 
 internal fun formatearMomento(fecha: Date): String {
     val patron = if (DateUtils.isToday(fecha.time)) "'hoy' HH:mm" else "dd-MM HH:mm"

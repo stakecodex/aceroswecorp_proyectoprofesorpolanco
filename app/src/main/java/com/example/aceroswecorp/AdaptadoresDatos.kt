@@ -27,7 +27,15 @@ class ProductoAdapter(context: Context) : BaseAdapter() {
         val producto = getItem(position)
         view.findViewById<TextView>(R.id.product_name).text = producto.nombre
         view.findViewById<TextView>(R.id.product_details).text =
-            "${producto.codigo} · ${producto.categoria} · ${producto.stock} ${producto.unidad}"
+            listOf(producto.codigo, producto.categoria).filter(String::isNotBlank).joinToString(" · ")
+        view.findViewById<TextView>(R.id.product_stock).apply {
+            text = if (producto.stock <= 0.0) {
+                "Sin stock"
+            } else {
+                "Stock ${formatearCantidad(producto.stock)} ${producto.unidad}"
+            }
+            aplicarEtiqueta(etiquetaDeStock(producto.stock))
+        }
         view.findViewById<TextView>(R.id.product_price).text = formatearMoneda(producto.precio)
         return view
     }
