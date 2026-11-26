@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/screen_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -19,7 +20,11 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="CLIENTE" android:textColor="#F0821E" android:textSize="11sp" android:textStyle="bold" />
+            <TextView
+                style="@style/EtiquetaCampo"
+                android:labelFor="@+id/input_quote_client"
+                android:text="CLIENTE" />
+
             <EditText
                 android:id="@+id/input_quote_client"
                 android:layout_width="match_parent"
@@ -31,9 +36,13 @@
                 android:padding="12dp"
                 android:textColor="#FFFFFF"
                 android:textColorHint="#6F7C89"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
 
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="PRODUCTO / PRESENTACIÓN" android:textColor="#F0821E" android:textSize="11sp" android:textStyle="bold" />
+            <TextView
+                style="@style/EtiquetaCampo"
+                android:layout_marginTop="14dp"
+                android:text="PRODUCTO / PRESENTACIÓN" />
+
             <Spinner
                 android:id="@+id/spinner_quote_products"
                 android:layout_width="match_parent"
@@ -41,31 +50,42 @@
                 android:layout_marginTop="6dp"
                 android:background="@drawable/bg_campo" />
 
+            <TextView
+                style="@style/EtiquetaCampo"
+                android:layout_marginTop="14dp"
+                android:labelFor="@+id/input_quote_quantity"
+                android:text="CANTIDAD" />
+
             <EditText
                 android:id="@+id/input_quote_quantity"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="6dp"
                 android:background="@drawable/bg_campo"
                 android:hint="Cantidad"
                 android:inputType="numberDecimal"
                 android:padding="12dp"
                 android:textColor="#FFFFFF"
                 android:textColorHint="#6F7C89"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/quote_product_total"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_tarjeta"
-                android:padding="12dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_tarjeta_chica"
+                android:padding="13dp"
                 android:text="Selecciona un producto y una cantidad"
                 android:textColor="#8C98A4"
                 android:textSize="12sp" />
 
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="DESCRIPCIÓN / NOTAS" android:textColor="#F0821E" android:textSize="11sp" android:textStyle="bold" />
+            <TextView
+                style="@style/EtiquetaCampo"
+                android:layout_marginTop="14dp"
+                android:labelFor="@+id/input_quote_notes"
+                android:text="DESCRIPCIÓN / NOTAS" />
+
             <EditText
                 android:id="@+id/input_quote_notes"
                 android:layout_width="match_parent"
@@ -78,36 +98,89 @@
                 android:padding="12dp"
                 android:textColor="#FFFFFF"
                 android:textColorHint="#6F7C89"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/quote_final_total"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:background="@drawable/bg_tarjeta"
-                android:padding="14dp"
-                android:text="TOTAL CON IVA"
-                android:textColor="#F0821E"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <Button
-                android:id="@+id/button_save_quote"
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:layout_marginTop="14dp"
-                android:backgroundTint="#C2570E"
-                android:text="GUARDAR COTIZACIÓN"
-                android:textColor="#FFFFFF"
-                android:textStyle="bold" />
+                android:textSize="14sp" />
         </LinearLayout>
     </ScrollView>
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="52dp" android:background="#0A0F14" android:gravity="center" android:orientation="horizontal">
-        <TextView android:id="@+id/nav_inicio" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="Inicio" android:textColor="#8C98A4" android:textSize="11sp" />
-        <TextView android:id="@+id/nav_clientes" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="Clientes" android:textColor="#8C98A4" android:textSize="11sp" />
-        <TextView android:id="@+id/nav_inventario" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="Inventario" android:textColor="#8C98A4" android:textSize="11sp" />
-        <TextView android:id="@+id/nav_cotizaciones" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="Cotizaciones" android:textColor="#F0821E" android:textSize="11sp" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_barra_inferior"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-condensed"
+                android:letterSpacing="0.06"
+                android:text="TOTAL CON IVA"
+                android:textColor="#FFFFFF"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/quote_final_total"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:fontFamily="sans-serif-condensed"
+                android:text="@string/sin_dato"
+                android:textColor="#F0821E"
+                android:textSize="27sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/button_save_quote"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:fontFamily="sans-serif-condensed"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:letterSpacing="0.08"
+            android:text="GUARDAR COTIZACIÓN"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            app:backgroundTint="#C2570E"
+            app:cornerRadius="6dp" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/BarraNavegacion">
+
+        <TextView
+            android:id="@+id/nav_inicio"
+            style="@style/ItemNavegacion"
+            android:drawableTop="@drawable/ic_nav_inicio"
+            android:text="Inicio" />
+
+        <TextView
+            android:id="@+id/nav_clientes"
+            style="@style/ItemNavegacion"
+            android:drawableTop="@drawable/ic_nav_clientes"
+            android:text="Clientes" />
+
+        <TextView
+            android:id="@+id/nav_inventario"
+            style="@style/ItemNavegacion"
+            android:drawableTop="@drawable/ic_nav_inventario"
+            android:text="Inventario" />
+
+        <TextView
+            android:id="@+id/nav_cotizaciones"
+            style="@style/ItemNavegacion.Activo"
+            android:drawableTop="@drawable/ic_nav_cotizaciones"
+            android:text="Cotizaciones" />
     </LinearLayout>
 </LinearLayout>

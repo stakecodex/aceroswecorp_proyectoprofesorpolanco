@@ -336,7 +336,7 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
                 findViewById<Button>(R.id.button_save_quote).isEnabled = items.isNotEmpty()
                 if (items.isEmpty()) {
                     totalText.text = "Agrega productos al inventario antes de cotizar."
-                    finalTotalText.text = "TOTAL CON IVA"
+                    finalTotalText.text = SIN_DATO
                 } else {
                     actualizarTotal()
                 }
@@ -362,7 +362,7 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
         val subtotal = producto.precio * cantidad
         totalText.text = "${producto.nombre} · ${formatearMoneda(subtotal)} + IVA " +
             "(${formatearMoneda(subtotal * 1.19)})"
-        finalTotalText.text = "TOTAL CON IVA · ${formatearMoneda(subtotal * 1.19)}"
+        finalTotalText.text = formatearMoneda(subtotal * 1.19)
     }
 
     private fun guardarCotizacion() {

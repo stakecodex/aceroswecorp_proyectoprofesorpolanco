@@ -88,10 +88,30 @@
         android:dividerHeight="0dp"
         android:padding="14dp" />
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="52dp" android:background="#0A0F14" android:gravity="center" android:orientation="horizontal">
-        <TextView android:id="@+id/nav_inicio" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="Inicio" android:textColor="#8C98A4" android:textSize="11sp" />
-        <TextView android:id="@+id/nav_cotizaciones" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="Cotizaciones" android:textColor="#F0821E" android:textSize="11sp" />
-        <TextView android:id="@+id/nav_inventario" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="Inventario" android:textColor="#8C98A4" android:textSize="11sp" />
-        <TextView android:id="@+id/nav_reportes" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="Reportes" android:textColor="#8C98A4" android:textSize="11sp" />
+    <LinearLayout style="@style/BarraNavegacion">
+
+        <TextView
+            android:id="@+id/nav_inicio"
+            style="@style/ItemNavegacion"
+            android:drawableTop="@drawable/ic_nav_inicio"
+            android:text="Inicio" />
+
+        <TextView
+            android:id="@+id/nav_cotizaciones"
+            style="@style/ItemNavegacion.Activo"
+            android:drawableTop="@drawable/ic_nav_cotizaciones"
+            android:text="Cotizaciones" />
+
+        <TextView
+            android:id="@+id/nav_inventario"
+            style="@style/ItemNavegacion"
+            android:drawableTop="@drawable/ic_nav_inventario"
+            android:text="Inventario" />
+
+        <TextView
+            android:id="@+id/nav_reportes"
+            style="@style/ItemNavegacion"
+            android:drawableTop="@drawable/ic_nav_reportes"
+            android:text="Reportes" />
     </LinearLayout>
 </LinearLayout>
