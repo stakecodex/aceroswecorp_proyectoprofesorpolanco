@@ -7,6 +7,7 @@ import android.text.TextWatcher
 import android.text.format.DateUtils
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import android.view.LayoutInflater
 import android.widget.Button
 import android.widget.ArrayAdapter
@@ -21,6 +22,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.updateLayoutParams
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.ListenerRegistration
 
@@ -31,17 +33,23 @@ internal fun AppCompatActivity.applySystemBarInsets() {
     val initialTop = root.paddingTop
     val initialRight = root.paddingRight
     val initialBottom = root.paddingBottom
+    root.background?.constantState?.newDrawable()?.let(window::setBackgroundDrawable)
 
     ViewCompat.setOnApplyWindowInsetsListener(root) { view, windowInsets ->
         val systemBars = windowInsets.getInsets(
             WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
         )
+        val altoTeclado = windowInsets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+        val tecladoVisible = altoTeclado > systemBars.bottom
         view.setPadding(
             initialLeft + systemBars.left,
             initialTop + systemBars.top,
             initialRight + systemBars.right,
-            initialBottom + systemBars.bottom
+            initialBottom + if (tecladoVisible) 0 else systemBars.bottom
         )
+        view.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            bottomMargin = if (tecladoVisible) altoTeclado else 0
+        }
         windowInsets
     }
     ViewCompat.requestApplyInsets(root)
