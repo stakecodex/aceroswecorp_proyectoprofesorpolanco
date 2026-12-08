@@ -31,9 +31,9 @@ internal class AdjuntosCotizacion(private val activity: AppCompatActivity) {
     private val ubicacion = UbicacionDispositivo(
         activity,
         onBuscando = { textoUbicacion().text = "Buscando ubicación actual..." },
-        onUbicacion = { location ->
-            latitud = location.latitude
-            longitud = location.longitude
+        onUbicacion = { posicion ->
+            latitud = posicion.latitude
+            longitud = posicion.longitude
             mostrarUbicacion()
         },
         onFallo = ::avisarFalloUbicacion

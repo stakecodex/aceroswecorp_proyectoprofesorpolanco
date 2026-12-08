@@ -30,7 +30,7 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
     override val layoutId = R.layout.activity_ventas_documentos
     override val tituloPantalla = "VENTAS Y DOCUMENTOS"
 
-    private val cameraLauncher = registerForActivityResult(
+    private val camara = registerForActivityResult(
         ActivityResultContracts.TakePicturePreview()
     ) { bitmap ->
         if (bitmap == null) {
@@ -44,19 +44,19 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
         }
     }
 
-    private val networkExecutor = Executors.newSingleThreadExecutor()
+    private val ejecutorRed = Executors.newSingleThreadExecutor()
     private val ubicacion = UbicacionDispositivo(
         this,
         onBuscando = {
             findViewById<TextView>(R.id.location_result).text = "Buscando ubicación actual..."
         },
-        onUbicacion = { location ->
-            mostrarResultadoUbicacion(formatearCoordenadas(location.latitude, location.longitude))
+        onUbicacion = { posicion ->
+            mostrarResultadoUbicacion(formatearCoordenadas(posicion.latitude, posicion.longitude))
         },
         onFallo = ::mostrarResultadoUbicacion
     )
     private val repositorio by lazy { RepositorioDatos() }
-    private var quotesListener: ListenerRegistration? = null
+    private var escuchaCotizaciones: ListenerRegistration? = null
     private var cotizaciones: List<Cotizacion> = emptyList()
     private var busqueda = ""
 
@@ -97,15 +97,15 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
     }
 
     override fun onDestroy() {
-        quotesListener?.remove()
+        escuchaCotizaciones?.remove()
         ubicacion.detener()
-        networkExecutor.shutdownNow()
+        ejecutorRed.shutdownNow()
         super.onDestroy()
     }
 
     private fun observarVentas() {
         if (FirebaseAuth.getInstance().currentUser == null) return
-        quotesListener = repositorio.observarCotizaciones(
+        escuchaCotizaciones = repositorio.observarCotizaciones(
             vendedorUid = null,
             onResult = { items ->
                 cotizaciones = items
@@ -142,7 +142,7 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
 
     private fun abrirCamara() {
         try {
-            cameraLauncher.launch(null)
+            camara.launch(null)
         } catch (error: ActivityNotFoundException) {
             mostrarError("No hay una cámara disponible en este dispositivo.", error)
         } catch (error: SecurityException) {
@@ -171,48 +171,48 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
         Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show()
     }
 
-    private fun mostrarResultadoUbicacion(message: String) {
-        findViewById<TextView>(R.id.location_result).text = message
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    private fun mostrarResultadoUbicacion(mensaje: String) {
+        findViewById<TextView>(R.id.location_result).text = mensaje
+        Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show()
     }
 
     private fun consultarTipoCambio() {
-        val result = findViewById<TextView>(R.id.exchange_rate_result)
-        result.text = "Consultando tipo de cambio..."
-        networkExecutor.execute {
-            var connection: HttpURLConnection? = null
+        val resultado = findViewById<TextView>(R.id.exchange_rate_result)
+        resultado.text = "Consultando tipo de cambio..."
+        ejecutorRed.execute {
+            var conexion: HttpURLConnection? = null
             try {
-                connection = URL(EXCHANGE_RATE_URL).openConnection() as HttpURLConnection
-                connection.requestMethod = "GET"
-                connection.connectTimeout = NETWORK_TIMEOUT_MILLIS
-                connection.readTimeout = NETWORK_TIMEOUT_MILLIS
-                val responseCode = connection.responseCode
-                if (responseCode !in 200..299) {
-                    throw IOException("El servicio respondió con HTTP $responseCode.")
+                conexion = URL(URL_TIPO_CAMBIO).openConnection() as HttpURLConnection
+                conexion.requestMethod = "GET"
+                conexion.connectTimeout = ESPERA_RED_MILLIS
+                conexion.readTimeout = ESPERA_RED_MILLIS
+                val codigo = conexion.responseCode
+                if (codigo !in 200..299) {
+                    throw IOException("El servicio respondió con HTTP $codigo.")
                 }
-                val body = connection.inputStream.bufferedReader().use { it.readText() }
-                val rate = JSONObject(body).getJSONObject("rates").getDouble("CLP")
+                val cuerpo = conexion.inputStream.bufferedReader().use { it.readText() }
+                val tasa = JSONObject(cuerpo).getJSONObject("rates").getDouble("CLP")
                 runOnUiThread {
                     if (!isFinishing && !isDestroyed) {
-                        result.text = "1 USD = ${formatearMoneda(rate)}"
+                        resultado.text = "1 USD = ${formatearMoneda(tasa)}"
                     }
                 }
             } catch (error: IOException) {
                 runOnUiThread {
                     if (!isFinishing && !isDestroyed) {
-                        result.text = "No se pudo consultar el tipo de cambio."
+                        resultado.text = "No se pudo consultar el tipo de cambio."
                         mostrarError("Revisa tu conexión e inténtalo nuevamente.", error)
                     }
                 }
             } catch (error: JSONException) {
                 runOnUiThread {
                     if (!isFinishing && !isDestroyed) {
-                        result.text = "La respuesta del servicio no tiene el formato esperado."
+                        resultado.text = "La respuesta del servicio no tiene el formato esperado."
                         mostrarError("No se pudo interpretar el tipo de cambio.", error)
                     }
                 }
             } finally {
-                connection?.disconnect()
+                conexion?.disconnect()
             }
         }
     }
@@ -234,7 +234,7 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
     }
 
     private fun abrirReferenciaWeb() {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(EXCHANGE_RATE_URL))
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(URL_TIPO_CAMBIO))
         try {
             startActivity(intent)
         } catch (error: ActivityNotFoundException) {
@@ -244,7 +244,7 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
 
     private companion object {
         const val MAXIMO_DOCUMENTOS = 4
-        const val EXCHANGE_RATE_URL = "https://open.er-api.com/v6/latest/USD"
-        const val NETWORK_TIMEOUT_MILLIS = 10_000
+        const val URL_TIPO_CAMBIO = "https://open.er-api.com/v6/latest/USD"
+        const val ESPERA_RED_MILLIS = 10_000
     }
 }

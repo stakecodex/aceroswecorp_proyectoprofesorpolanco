@@ -25,9 +25,9 @@ class RepositorioDatos(
         }
 
     fun guardarProducto(producto: Producto): Task<String> {
-        val collection = db.collection("productos")
-        val reference = if (producto.id.isBlank()) collection.document() else collection.document(producto.id)
-        val values = mapOf(
+        val coleccion = db.collection("productos")
+        val referencia = if (producto.id.isBlank()) coleccion.document() else coleccion.document(producto.id)
+        val valores = mapOf(
             "nombre" to producto.nombre,
             "codigo" to producto.codigo,
             "categoria" to producto.categoria,
@@ -36,9 +36,9 @@ class RepositorioDatos(
             "precio" to producto.precio,
             "actualizadoEn" to FieldValue.serverTimestamp()
         )
-        return reference.set(values).continueWith { task ->
+        return referencia.set(valores).continueWith { task ->
             task.getResult()
-            reference.id
+            referencia.id
         }
     }
 
@@ -51,8 +51,8 @@ class RepositorioDatos(
         onError: (Exception) -> Unit
     ): ListenerRegistration {
         val base = db.collection("cotizaciones")
-        val query = if (vendedorUid == null) base else base.whereEqualTo("vendedorUid", vendedorUid)
-        return query.addSnapshotListener { snapshot, error ->
+        val consulta = if (vendedorUid == null) base else base.whereEqualTo("vendedorUid", vendedorUid)
+        return consulta.addSnapshotListener { snapshot, error ->
             if (error != null) {
                 onError(error)
             } else {
@@ -66,22 +66,22 @@ class RepositorioDatos(
     }
 
     fun crearCotizacion(cotizacion: Cotizacion): Task<String> {
-        val reference = db.collection("cotizaciones").document()
-        val values = cotizacion.toFirestoreMap().toMutableMap().apply {
+        val referencia = db.collection("cotizaciones").document()
+        val valores = cotizacion.toFirestoreMap().toMutableMap().apply {
             put("creadoEn", FieldValue.serverTimestamp())
             put("actualizadoEn", FieldValue.serverTimestamp())
         }
-        return reference.set(values).continueWith { task ->
+        return referencia.set(valores).continueWith { task ->
             task.getResult()
-            reference.id
+            referencia.id
         }
     }
 
-    fun actualizarCotizacion(id: String, values: Map<String, Any>): Task<Void> {
-        val safeValues = values.toMutableMap().apply {
+    fun actualizarCotizacion(id: String, valores: Map<String, Any>): Task<Void> {
+        val valoresSeguros = valores.toMutableMap().apply {
             put("actualizadoEn", FieldValue.serverTimestamp())
         }
-        return db.collection("cotizaciones").document(id).update(safeValues)
+        return db.collection("cotizaciones").document(id).update(valoresSeguros)
     }
 
     fun eliminarCotizacion(id: String): Task<Void> =
@@ -89,15 +89,15 @@ class RepositorioDatos(
 
     fun cargarPerfil(uid: String, onResult: (PerfilUsuario?) -> Unit, onError: (Exception) -> Unit) {
         db.collection("perfiles").document(uid).get()
-            .addOnSuccessListener { document ->
+            .addOnSuccessListener { documento ->
                 onResult(
-                    if (document.exists()) {
+                    if (documento.exists()) {
                         PerfilUsuario(
                             uid = uid,
-                            nombre = document.getString("nombre").orEmpty(),
-                            correo = document.getString("correo").orEmpty(),
-                            rol = document.getString("rol").orEmpty(),
-                            activo = document.getBoolean("activo") == true
+                            nombre = documento.getString("nombre").orEmpty(),
+                            correo = documento.getString("correo").orEmpty(),
+                            rol = documento.getString("rol").orEmpty(),
+                            activo = documento.getBoolean("activo") == true
                         )
                     } else {
                         null
@@ -110,20 +110,20 @@ class RepositorioDatos(
     private fun DocumentSnapshot.marcaDeTiempo(campo: String): Timestamp? =
         getTimestamp(campo, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
 
-    private fun toProducto(document: DocumentSnapshot) = Producto(
-        id = document.id,
-        nombre = document.getString("nombre").orEmpty(),
-        codigo = document.getString("codigo").orEmpty(),
-        categoria = document.getString("categoria").orEmpty(),
-        unidad = document.getString("unidad") ?: "unidad",
-        stock = document.getDouble("stock") ?: document.getLong("stock")?.toDouble() ?: 0.0,
-        precio = document.getDouble("precio") ?: document.getLong("precio")?.toDouble() ?: 0.0,
-        actualizadoEn = document.marcaDeTiempo("actualizadoEn")
+    private fun toProducto(documento: DocumentSnapshot) = Producto(
+        id = documento.id,
+        nombre = documento.getString("nombre").orEmpty(),
+        codigo = documento.getString("codigo").orEmpty(),
+        categoria = documento.getString("categoria").orEmpty(),
+        unidad = documento.getString("unidad") ?: "unidad",
+        stock = documento.getDouble("stock") ?: documento.getLong("stock")?.toDouble() ?: 0.0,
+        precio = documento.getDouble("precio") ?: documento.getLong("precio")?.toDouble() ?: 0.0,
+        actualizadoEn = documento.marcaDeTiempo("actualizadoEn")
     )
 
-    private fun toCotizacion(document: DocumentSnapshot): Cotizacion {
-        val items = (document.get("items") as? List<*>).orEmpty().mapNotNull { raw ->
-            val item = raw as? Map<*, *> ?: return@mapNotNull null
+    private fun toCotizacion(documento: DocumentSnapshot): Cotizacion {
+        val items = (documento.get("items") as? List<*>).orEmpty().mapNotNull { crudo ->
+            val item = crudo as? Map<*, *> ?: return@mapNotNull null
             ItemCotizacion(
                 productoId = item["productoId"] as? String ?: "",
                 productoNombre = item["productoNombre"] as? String ?: "",
@@ -134,20 +134,20 @@ class RepositorioDatos(
             )
         }
         return Cotizacion(
-            id = document.id,
-            vendedorUid = document.getString("vendedorUid").orEmpty(),
-            cliente = document.getString("cliente").orEmpty(),
+            id = documento.id,
+            vendedorUid = documento.getString("vendedorUid").orEmpty(),
+            cliente = documento.getString("cliente").orEmpty(),
             items = items,
-            notas = document.getString("notas").orEmpty(),
-            subtotal = document.getDouble("subtotal") ?: document.getLong("subtotal")?.toDouble() ?: 0.0,
-            iva = document.getDouble("iva") ?: 0.19,
-            total = document.getDouble("total") ?: document.getLong("total")?.toDouble() ?: 0.0,
-            estado = document.getString("estado") ?: "pendiente",
-            fotoRuta = document.getString("fotoRuta"),
-            latitud = document.getDouble("latitud"),
-            longitud = document.getDouble("longitud"),
-            creadoEn = document.marcaDeTiempo("creadoEn"),
-            actualizadoEn = document.marcaDeTiempo("actualizadoEn")
+            notas = documento.getString("notas").orEmpty(),
+            subtotal = documento.getDouble("subtotal") ?: documento.getLong("subtotal")?.toDouble() ?: 0.0,
+            iva = documento.getDouble("iva") ?: 0.19,
+            total = documento.getDouble("total") ?: documento.getLong("total")?.toDouble() ?: 0.0,
+            estado = documento.getString("estado") ?: "pendiente",
+            fotoRuta = documento.getString("fotoRuta"),
+            latitud = documento.getDouble("latitud"),
+            longitud = documento.getDouble("longitud"),
+            creadoEn = documento.marcaDeTiempo("creadoEn"),
+            actualizadoEn = documento.marcaDeTiempo("actualizadoEn")
         )
     }
 

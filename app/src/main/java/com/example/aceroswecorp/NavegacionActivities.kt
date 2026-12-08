@@ -31,31 +31,31 @@ import kotlin.math.roundToLong
 
 internal fun AppCompatActivity.applySystemBarInsets() {
     WindowCompat.setDecorFitsSystemWindows(window, false)
-    val root = findViewById<View>(R.id.screen_root)
-    val initialLeft = root.paddingLeft
-    val initialTop = root.paddingTop
-    val initialRight = root.paddingRight
-    val initialBottom = root.paddingBottom
-    root.background?.constantState?.newDrawable()?.let(window::setBackgroundDrawable)
+    val raiz = findViewById<View>(R.id.screen_root)
+    val izquierdaInicial = raiz.paddingLeft
+    val arribaInicial = raiz.paddingTop
+    val derechaInicial = raiz.paddingRight
+    val abajoInicial = raiz.paddingBottom
+    raiz.background?.constantState?.newDrawable()?.let(window::setBackgroundDrawable)
 
-    ViewCompat.setOnApplyWindowInsetsListener(root) { view, windowInsets ->
-        val systemBars = windowInsets.getInsets(
+    ViewCompat.setOnApplyWindowInsetsListener(raiz) { view, windowInsets ->
+        val barras = windowInsets.getInsets(
             WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
         )
         val altoTeclado = windowInsets.getInsets(WindowInsetsCompat.Type.ime()).bottom
-        val tecladoVisible = altoTeclado > systemBars.bottom
+        val tecladoVisible = altoTeclado > barras.bottom
         view.setPadding(
-            initialLeft + systemBars.left,
-            initialTop + systemBars.top,
-            initialRight + systemBars.right,
-            initialBottom + if (tecladoVisible) 0 else systemBars.bottom
+            izquierdaInicial + barras.left,
+            arribaInicial + barras.top,
+            derechaInicial + barras.right,
+            abajoInicial + if (tecladoVisible) 0 else barras.bottom
         )
         view.updateLayoutParams<ViewGroup.MarginLayoutParams> {
             bottomMargin = if (tecladoVisible) altoTeclado else 0
         }
         windowInsets
     }
-    ViewCompat.requestApplyInsets(root)
+    ViewCompat.requestApplyInsets(raiz)
 }
 
 abstract class PantallaNavegableActivity : AppCompatActivity() {
@@ -164,15 +164,15 @@ abstract class PantallaNavegableActivity : AppCompatActivity() {
         }
     }
 
-    protected fun bindNavigation(viewId: Int, destination: Class<out AppCompatActivity>) {
-        findViewById<View?>(viewId)?.setOnClickListener {
-            if (destination != javaClass) {
-                val banderas = if (destination == pantallaInicio()) {
+    protected fun bindNavigation(idVista: Int, destino: Class<out AppCompatActivity>) {
+        findViewById<View?>(idVista)?.setOnClickListener {
+            if (destino != javaClass) {
+                val banderas = if (destino == pantallaInicio()) {
                     Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
                 } else {
                     Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
                 }
-                startActivity(Intent(this, destination).addFlags(banderas))
+                startActivity(Intent(this, destino).addFlags(banderas))
             }
         }
     }
@@ -182,8 +182,8 @@ class MenuPrincipal : PantallaNavegableActivity() {
     override val layoutId = R.layout.activity_menu_ventas
 
     private val repositorio by lazy { RepositorioDatos() }
-    private var productsListener: ListenerRegistration? = null
-    private var quotesListener: ListenerRegistration? = null
+    private var escuchaProductos: ListenerRegistration? = null
+    private var escuchaCotizaciones: ListenerRegistration? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -196,14 +196,14 @@ class MenuPrincipal : PantallaNavegableActivity() {
     }
 
     override fun onDestroy() {
-        productsListener?.remove()
-        quotesListener?.remove()
+        escuchaProductos?.remove()
+        escuchaCotizaciones?.remove()
         super.onDestroy()
     }
 
     private fun observarResumen() {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
-        productsListener = repositorio.observarProductos(
+        escuchaProductos = repositorio.observarProductos(
             onResult = { productos ->
                 val ultima = productos.mapNotNull { it.actualizadoEn?.toDate() }.maxOrNull()
                 findViewById<TextView>(R.id.menu_catalog_updated).text =
@@ -211,7 +211,7 @@ class MenuPrincipal : PantallaNavegableActivity() {
             },
             onError = { error -> avisarErrorResumen(error) }
         )
-        quotesListener = repositorio.observarCotizaciones(
+        escuchaCotizaciones = repositorio.observarCotizaciones(
             vendedorUid = uid,
             onResult = { cotizaciones ->
                 findViewById<TextView>(R.id.menu_quotes_today).text = cotizaciones.count {
@@ -227,7 +227,7 @@ class MenuAdministradorActivity : PantallaNavegableActivity() {
     override val layoutId = R.layout.activity_menu_administrador
 
     private val repositorio by lazy { RepositorioDatos() }
-    private var quotesListener: ListenerRegistration? = null
+    private var escuchaCotizaciones: ListenerRegistration? = null
     private var ultimas: List<Cotizacion> = emptyList()
     private val nombresVendedores = mutableMapOf<String, String>()
 
@@ -256,13 +256,13 @@ class MenuAdministradorActivity : PantallaNavegableActivity() {
     }
 
     override fun onDestroy() {
-        quotesListener?.remove()
+        escuchaCotizaciones?.remove()
         super.onDestroy()
     }
 
     private fun observarUltimas() {
         if (FirebaseAuth.getInstance().currentUser == null) return
-        quotesListener = repositorio.observarCotizaciones(
+        escuchaCotizaciones = repositorio.observarCotizaciones(
             vendedorUid = null,
             onResult = { items ->
                 findViewById<TextView>(R.id.admin_active_count).text =
@@ -316,13 +316,13 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
     override val tituloPantalla = "NUEVA COTIZACIÓN"
 
     private val repositorio by lazy { RepositorioDatos() }
-    private var productsListener: ListenerRegistration? = null
-    private lateinit var productSpinner: Spinner
-    private lateinit var productsAdapter: ArrayAdapter<Producto>
-    private lateinit var quantityInput: EditText
-    private lateinit var totalText: TextView
-    private lateinit var finalTotalText: TextView
-    private var saving = false
+    private var escuchaProductos: ListenerRegistration? = null
+    private lateinit var selectorProductos: Spinner
+    private lateinit var adaptadorProductos: ArrayAdapter<Producto>
+    private lateinit var campoCantidad: EditText
+    private lateinit var textoSubtotal: TextView
+    private lateinit var textoTotal: TextView
+    private var guardando = false
     private val adjuntos = AdjuntosCotizacion(this)
     private var productoSeleccionadoId: String? = null
 
@@ -330,18 +330,18 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
         super.onCreate(savedInstanceState)
         adjuntos.conectar(savedInstanceState)
         productoSeleccionadoId = savedInstanceState?.getString(ESTADO_PRODUCTO)
-        productSpinner = findViewById(R.id.spinner_quote_products)
-        quantityInput = findViewById(R.id.input_quote_quantity)
-        totalText = findViewById(R.id.quote_product_total)
-        finalTotalText = findViewById(R.id.quote_final_total)
-        productsAdapter = ArrayAdapter(
+        selectorProductos = findViewById(R.id.spinner_quote_products)
+        campoCantidad = findViewById(R.id.input_quote_quantity)
+        textoSubtotal = findViewById(R.id.quote_product_total)
+        textoTotal = findViewById(R.id.quote_final_total)
+        adaptadorProductos = ArrayAdapter(
             this,
             R.layout.item_spinner_seleccionado,
             mutableListOf<Producto>()
         ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-        productSpinner.adapter = productsAdapter
+        selectorProductos.adapter = adaptadorProductos
 
-        productSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+        selectorProductos.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: AdapterView<*>?) = actualizarTotal()
             override fun onItemSelected(
                 parent: AdapterView<*>?,
@@ -353,20 +353,20 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
                 actualizarTotal()
             }
         }
-        quantityInput.addTextChangedListener(object : TextWatcher {
+        campoCantidad.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) =
                 actualizarTotal()
             override fun afterTextChanged(s: Editable?) = Unit
         })
 
-        productsListener = repositorio.observarProductos(
+        escuchaProductos = repositorio.observarProductos(
             onResult = { items ->
                 mostrarProductos(items)
                 findViewById<Button>(R.id.button_save_quote).isEnabled = items.isNotEmpty()
                 if (items.isEmpty()) {
-                    totalText.text = "Agrega productos al inventario antes de cotizar."
-                    finalTotalText.text = SIN_DATO
+                    textoSubtotal.text = "Agrega productos al inventario antes de cotizar."
+                    textoTotal.text = SIN_DATO
                 } else {
                     actualizarTotal()
                 }
@@ -388,40 +388,40 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
     }
 
     override fun onDestroy() {
-        productsListener?.remove()
+        escuchaProductos?.remove()
         adjuntos.detener()
         super.onDestroy()
     }
 
-    private fun idProductoElegido(): String? = (productSpinner.selectedItem as? Producto)?.id
+    private fun idProductoElegido(): String? = (selectorProductos.selectedItem as? Producto)?.id
 
     private fun mostrarProductos(items: List<Producto>) {
-        val actuales = (0 until productsAdapter.count).map { productsAdapter.getItem(it) }
+        val actuales = (0 until adaptadorProductos.count).map { adaptadorProductos.getItem(it) }
         if (actuales == items) return
         val idAnterior = idProductoElegido() ?: productoSeleccionadoId
-        productsAdapter.clear()
-        productsAdapter.addAll(items)
+        adaptadorProductos.clear()
+        adaptadorProductos.addAll(items)
         val posicion = items.indexOfFirst { it.id == idAnterior }
         if (posicion >= 0) {
-            productSpinner.setSelection(posicion)
+            selectorProductos.setSelection(posicion)
         }
     }
 
     private fun actualizarTotal() {
-        val producto = productSpinner.selectedItem as? Producto ?: return
-        val cantidad = quantityInput.text.toString().toDoubleOrNull() ?: 0.0
+        val producto = selectorProductos.selectedItem as? Producto ?: return
+        val cantidad = campoCantidad.text.toString().toDoubleOrNull() ?: 0.0
         val subtotal = producto.precio * cantidad
-        totalText.text = "${producto.nombre} · ${formatearMoneda(subtotal)} + IVA " +
+        textoSubtotal.text = "${producto.nombre} · ${formatearMoneda(subtotal)} + IVA " +
             "(${formatearMoneda(subtotal * 1.19)})"
-        finalTotalText.text = formatearMoneda(subtotal * 1.19)
+        textoTotal.text = formatearMoneda(subtotal * 1.19)
     }
 
     private fun guardarCotizacion() {
-        if (saving) return
+        if (guardando) return
         val uid = FirebaseAuth.getInstance().currentUser?.uid
         val cliente = findViewById<EditText>(R.id.input_quote_client).text.toString().trim()
-        val cantidad = quantityInput.text.toString().toDoubleOrNull()
-        val producto = productSpinner.selectedItem as? Producto
+        val cantidad = campoCantidad.text.toString().toDoubleOrNull()
+        val producto = selectorProductos.selectedItem as? Producto
         if (uid == null) {
             mostrarError("Tu sesión expiró. Inicia sesión nuevamente.")
             return
@@ -456,7 +456,7 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
             latitud = adjuntos.latitud,
             longitud = adjuntos.longitud
         )
-        saving = true
+        guardando = true
         val contexto = applicationContext
         repositorio.crearCotizacion(cotizacion)
             .addOnFailureListener { error ->
@@ -478,23 +478,23 @@ class ConsultaInventarioActivity : PantallaNavegableActivity() {
     private val repositorio by lazy { RepositorioDatos() }
     private var productos: List<Producto> = emptyList()
     private var catalogoCargado = false
-    private var productsListener: ListenerRegistration? = null
-    private lateinit var adapter: ProductoAdapter
+    private var escuchaProductos: ListenerRegistration? = null
+    private lateinit var adaptador: ProductoAdapter
     private var categoriaSeleccionada = "Todas las categorías"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        adapter = ProductoAdapter(this)
-        val list = findViewById<ListView>(R.id.list_inventory)
-        val empty = findViewById<TextView>(R.id.inventory_empty)
-        val search = findViewById<EditText>(R.id.input_inventory_search)
-        val categorySpinner = findViewById<Spinner>(R.id.spinner_categories)
-        list.adapter = adapter
-        list.emptyView = empty
-        empty.text = "No hay productos para mostrar."
+        adaptador = ProductoAdapter(this)
+        val lista = findViewById<ListView>(R.id.list_inventory)
+        val vacio = findViewById<TextView>(R.id.inventory_empty)
+        val buscador = findViewById<EditText>(R.id.input_inventory_search)
+        val selectorCategorias = findViewById<Spinner>(R.id.spinner_categories)
+        lista.adapter = adaptador
+        lista.emptyView = vacio
+        vacio.text = "No hay productos para mostrar."
 
-        search.addTextChangedListener(simpleTextWatcher { filtrar(search.text.toString()) })
-        categorySpinner.onItemSelectedListener =
+        buscador.addTextChangedListener(simpleTextWatcher { filtrar(buscador.text.toString()) })
+        selectorCategorias.onItemSelectedListener =
             object : AdapterView.OnItemSelectedListener {
                 override fun onNothingSelected(parent: AdapterView<*>?) = Unit
                 override fun onItemSelected(
@@ -505,11 +505,11 @@ class ConsultaInventarioActivity : PantallaNavegableActivity() {
                 ) {
                     categoriaSeleccionada = parent?.getItemAtPosition(position)?.toString()
                         ?: "Todas las categorías"
-                    filtrar(search.text.toString())
+                    filtrar(buscador.text.toString())
                 }
             }
-        list.setOnItemClickListener { _, _, position, _ ->
-            val producto = adapter.getItem(position)
+        lista.setOnItemClickListener { _, _, position, _ ->
+            val producto = adaptador.getItem(position)
             AlertDialog.Builder(this)
                 .setTitle(producto.nombre)
                 .setMessage(
@@ -519,43 +519,43 @@ class ConsultaInventarioActivity : PantallaNavegableActivity() {
                 .setPositiveButton("Cerrar", null)
                 .show()
         }
-        productsListener = repositorio.observarProductos(
+        escuchaProductos = repositorio.observarProductos(
             onResult = { items ->
                 productos = items
                 catalogoCargado = true
-                val categories = listOf("Todas las categorías") +
+                val categorias = listOf("Todas las categorías") +
                     items.map { it.categoria }.filter(String::isNotBlank).distinct().sorted()
-                val current = categorySpinner.selectedItem?.toString()
-                categorySpinner.adapter = ArrayAdapter(
+                val actual = selectorCategorias.selectedItem?.toString()
+                selectorCategorias.adapter = ArrayAdapter(
                     this,
                     R.layout.item_spinner_seleccionado,
-                    categories
+                    categorias
                 ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-                val index = categories.indexOf(current).takeIf { it >= 0 } ?: 0
-                categorySpinner.setSelection(index)
-                filtrar(search.text.toString())
-                empty.text = if (items.isEmpty()) "El inventario aún no tiene productos." else "No hay resultados."
+                val indice = categorias.indexOf(actual).takeIf { it >= 0 } ?: 0
+                selectorCategorias.setSelection(indice)
+                filtrar(buscador.text.toString())
+                vacio.text = if (items.isEmpty()) "El inventario aún no tiene productos." else "No hay resultados."
             },
             onError = { error -> mostrarError("No se pudo cargar el inventario.", error) }
         )
     }
 
     override fun onDestroy() {
-        productsListener?.remove()
+        escuchaProductos?.remove()
         super.onDestroy()
     }
 
     private fun filtrar(texto: String) {
-        val term = texto.trim().lowercase()
+        val termino = texto.trim().lowercase()
         val visibles = productos.filter { producto ->
-            val matchesText = term.isBlank() ||
-                producto.nombre.lowercase().contains(term) ||
-                producto.codigo.lowercase().contains(term)
-            val matchesCategory = categoriaSeleccionada == "Todas las categorías" ||
+            val coincideTexto = termino.isBlank() ||
+                producto.nombre.lowercase().contains(termino) ||
+                producto.codigo.lowercase().contains(termino)
+            val coincideCategoria = categoriaSeleccionada == "Todas las categorías" ||
                 producto.categoria == categoriaSeleccionada
-            matchesText && matchesCategory
+            coincideTexto && coincideCategoria
         }
-        adapter.actualizar(visibles)
+        adaptador.actualizar(visibles)
         mostrarContador(visibles.size)
     }
 
@@ -574,31 +574,31 @@ class MisCotizacionesActivity : PantallaNavegableActivity() {
     override val tituloPantalla = "MIS COTIZACIONES"
 
     private val repositorio by lazy { RepositorioDatos() }
-    private var quotesListener: ListenerRegistration? = null
+    private var escuchaCotizaciones: ListenerRegistration? = null
     private var cotizaciones: List<Cotizacion> = emptyList()
-    private lateinit var adapter: CotizacionAdapter
+    private lateinit var adaptador: CotizacionAdapter
     private var estadoSeleccionado = "pendiente"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        adapter = CotizacionAdapter(this)
-        val list = findViewById<ListView>(R.id.list_quotes)
-        val empty = findViewById<TextView>(R.id.quotes_empty)
-        list.adapter = adapter
-        list.emptyView = empty
-        empty.text = "No tienes cotizaciones en este estado."
+        adaptador = CotizacionAdapter(this)
+        val lista = findViewById<ListView>(R.id.list_quotes)
+        val vacio = findViewById<TextView>(R.id.quotes_empty)
+        lista.adapter = adaptador
+        lista.emptyView = vacio
+        vacio.text = "No tienes cotizaciones en este estado."
         findViewById<Button>(R.id.filter_pending).setOnClickListener {
-            showQuotes("pendiente")
+            mostrarEstado("pendiente")
         }
         findViewById<Button>(R.id.filter_approved).setOnClickListener {
-            showQuotes("aprobada")
+            mostrarEstado("aprobada")
         }
         findViewById<Button>(R.id.filter_rejected).setOnClickListener {
-            showQuotes("rechazada")
+            mostrarEstado("rechazada")
         }
-        showQuotes("pendiente")
+        mostrarEstado("pendiente")
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
-        quotesListener = repositorio.observarCotizaciones(
+        escuchaCotizaciones = repositorio.observarCotizaciones(
             vendedorUid = uid,
             onResult = { items ->
                 cotizaciones = items
@@ -606,36 +606,36 @@ class MisCotizacionesActivity : PantallaNavegableActivity() {
             },
             onError = { error -> mostrarError("No se pudieron cargar tus cotizaciones.", error) }
         )
-        list.setOnItemClickListener { _, _, position, _ ->
-            mostrarEdicionNotas(adapter.getItem(position))
+        lista.setOnItemClickListener { _, _, position, _ ->
+            mostrarEdicionNotas(adaptador.getItem(position))
         }
     }
 
     override fun onDestroy() {
-        quotesListener?.remove()
+        escuchaCotizaciones?.remove()
         super.onDestroy()
     }
 
-    private fun showQuotes(status: String) {
-        estadoSeleccionado = status
+    private fun mostrarEstado(estado: String) {
+        estadoSeleccionado = estado
         mapOf(
             "pendiente" to R.id.filter_pending,
             "aprobada" to R.id.filter_approved,
             "rechazada" to R.id.filter_rejected
-        ).forEach { (key, buttonId) ->
-            findViewById<Button>(buttonId).isSelected = key == status
+        ).forEach { (nombre, idBoton) ->
+            findViewById<Button>(idBoton).isSelected = nombre == estado
         }
         filtrarCotizaciones()
     }
 
     private fun filtrarCotizaciones() {
-        adapter.actualizar(cotizaciones.filter { it.estado.equals(estadoSeleccionado, ignoreCase = true) })
+        adaptador.actualizar(cotizaciones.filter { it.estado.equals(estadoSeleccionado, ignoreCase = true) })
     }
 
     private fun mostrarEdicionNotas(cotizacion: Cotizacion) {
         val detalle = layoutInflater.inflate(R.layout.dialog_detalle_cotizacion, null)
-        val input = detalle.findViewById<EditText>(R.id.input_detail_notes)
-        input.setText(cotizacion.notas)
+        val campoNotas = detalle.findViewById<EditText>(R.id.input_detail_notes)
+        campoNotas.setText(cotizacion.notas)
         mostrarAdjuntos(detalle, cotizacion)
         AlertDialog.Builder(this)
             .setTitle("Detalle de la cotización")
@@ -643,7 +643,7 @@ class MisCotizacionesActivity : PantallaNavegableActivity() {
             .setPositiveButton("Guardar") { _, _ ->
                 repositorio.actualizarCotizacion(
                     cotizacion.id,
-                    mapOf("notas" to input.text.toString().trim())
+                    mapOf("notas" to campoNotas.text.toString().trim())
                 ).addOnSuccessListener {
                     Toast.makeText(this, "Cotización actualizada.", Toast.LENGTH_SHORT).show()
                 }.addOnFailureListener { error ->
@@ -680,9 +680,9 @@ class HistorialCotizacionesActivity : PantallaNavegableActivity() {
     override val tituloPantalla = "HISTORIAL DE COTIZACIONES"
 
     private val repositorio by lazy { RepositorioDatos() }
-    private var quotesListener: ListenerRegistration? = null
+    private var escuchaCotizaciones: ListenerRegistration? = null
     private var cotizaciones: List<Cotizacion> = emptyList()
-    private lateinit var adapter: CotizacionAdapter
+    private lateinit var adaptador: CotizacionAdapter
 
     override fun pantallaInicio(): Class<out AppCompatActivity> =
         MenuAdministradorActivity::class.java
@@ -695,18 +695,18 @@ class HistorialCotizacionesActivity : PantallaNavegableActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        adapter = CotizacionAdapter(this)
-        val list = findViewById<ListView>(R.id.admin_quotes_list)
-        val empty = findViewById<TextView>(R.id.admin_quotes_empty)
-        val search = findViewById<EditText>(R.id.input_admin_quotes_search)
-        list.adapter = adapter
-        list.emptyView = empty
-        empty.text = "No hay cotizaciones para mostrar."
-        search.addTextChangedListener(simpleTextWatcher { filtrarCotizaciones(search.text.toString()) })
-        list.setOnItemClickListener { _, _, position, _ ->
-            mostrarOpcionesCotizacion(adapter.getItem(position))
+        adaptador = CotizacionAdapter(this)
+        val lista = findViewById<ListView>(R.id.admin_quotes_list)
+        val vacio = findViewById<TextView>(R.id.admin_quotes_empty)
+        val buscador = findViewById<EditText>(R.id.input_admin_quotes_search)
+        lista.adapter = adaptador
+        lista.emptyView = vacio
+        vacio.text = "No hay cotizaciones para mostrar."
+        buscador.addTextChangedListener(simpleTextWatcher { filtrarCotizaciones(buscador.text.toString()) })
+        lista.setOnItemClickListener { _, _, position, _ ->
+            mostrarOpcionesCotizacion(adaptador.getItem(position))
         }
-        quotesListener = repositorio.observarCotizaciones(
+        escuchaCotizaciones = repositorio.observarCotizaciones(
             vendedorUid = null,
             onResult = { items ->
                 cotizaciones = items
@@ -716,26 +716,26 @@ class HistorialCotizacionesActivity : PantallaNavegableActivity() {
                     "${items.size}\nCotizaciones"
                 val conversion = porcentajeConversion(items)?.let { "$it%" } ?: SIN_DATO
                 findViewById<TextView>(R.id.admin_quotes_conversion).text = "$conversion\nConversión"
-                filtrarCotizaciones(search.text.toString())
+                filtrarCotizaciones(buscador.text.toString())
             },
             onError = { error -> mostrarError("No se pudo cargar el historial de cotizaciones.", error) }
         )
     }
 
     override fun onDestroy() {
-        quotesListener?.remove()
+        escuchaCotizaciones?.remove()
         super.onDestroy()
     }
 
     private fun filtrarCotizaciones(texto: String) {
-        adapter.actualizar(cotizaciones.filter { it.coincideCon(texto) })
+        adaptador.actualizar(cotizaciones.filter { it.coincideCon(texto) })
     }
 
     private fun mostrarOpcionesCotizacion(cotizacion: Cotizacion) {
         AlertDialog.Builder(this)
             .setTitle("COT-${cotizacion.id.takeLast(6).uppercase()}")
-            .setItems(arrayOf("Cambiar estado", "Eliminar")) { _, choice ->
-                if (choice == 0) cambiarEstado(cotizacion) else confirmarEliminar(cotizacion)
+            .setItems(arrayOf("Cambiar estado", "Eliminar")) { _, opcion ->
+                if (opcion == 0) cambiarEstado(cotizacion) else confirmarEliminar(cotizacion)
             }
             .setNegativeButton("Cancelar", null)
             .show()
@@ -744,13 +744,13 @@ class HistorialCotizacionesActivity : PantallaNavegableActivity() {
     private fun cambiarEstado(cotizacion: Cotizacion) {
         val estados = arrayOf("pendiente", "aprobada", "rechazada")
         val nombres = estados.map { it.replaceFirstChar(Char::uppercase) }.toTypedArray()
-        val selected = estados.indexOf(cotizacion.estado).coerceAtLeast(0)
+        val seleccionado = estados.indexOf(cotizacion.estado).coerceAtLeast(0)
         AlertDialog.Builder(this)
             .setTitle("Estado de la cotización")
-            .setSingleChoiceItems(nombres, selected, null)
-            .setPositiveButton("Guardar") { dialog, _ ->
-                val choice = (dialog as AlertDialog).listView.checkedItemPosition
-                val nuevoEstado = estados.getOrElse(choice) { estados[0] }
+            .setSingleChoiceItems(nombres, seleccionado, null)
+            .setPositiveButton("Guardar") { dialogo, _ ->
+                val opcion = (dialogo as AlertDialog).listView.checkedItemPosition
+                val nuevoEstado = estados.getOrElse(opcion) { estados[0] }
                 repositorio.actualizarCotizacion(
                     cotizacion.id,
                     mapOf("estado" to nuevoEstado)
@@ -785,9 +785,9 @@ class HistorialInventarioActivity : PantallaNavegableActivity() {
     override val tituloPantalla = "HISTORIAL DE INVENTARIO"
 
     private val repositorio by lazy { RepositorioDatos() }
-    private var productsListener: ListenerRegistration? = null
+    private var escuchaProductos: ListenerRegistration? = null
     private var productos: List<Producto> = emptyList()
-    private lateinit var adapter: ProductoAdapter
+    private lateinit var adaptador: ProductoAdapter
 
     override fun pantallaInicio(): Class<out AppCompatActivity> =
         MenuAdministradorActivity::class.java
@@ -800,109 +800,109 @@ class HistorialInventarioActivity : PantallaNavegableActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        adapter = ProductoAdapter(this)
-        val list = findViewById<ListView>(R.id.admin_inventory_list)
-        val empty = findViewById<TextView>(R.id.admin_inventory_empty)
-        val search = findViewById<EditText>(R.id.input_admin_inventory_search)
-        list.adapter = adapter
-        list.emptyView = empty
-        empty.text = "El inventario aún no tiene productos."
-        search.addTextChangedListener(simpleTextWatcher { filtrarProductos(search.text.toString()) })
+        adaptador = ProductoAdapter(this)
+        val lista = findViewById<ListView>(R.id.admin_inventory_list)
+        val vacio = findViewById<TextView>(R.id.admin_inventory_empty)
+        val buscador = findViewById<EditText>(R.id.input_admin_inventory_search)
+        lista.adapter = adaptador
+        lista.emptyView = vacio
+        vacio.text = "El inventario aún no tiene productos."
+        buscador.addTextChangedListener(simpleTextWatcher { filtrarProductos(buscador.text.toString()) })
         findViewById<Button>(R.id.button_add_product).setOnClickListener {
             mostrarFormularioProducto(null)
         }
-        list.setOnItemClickListener { _, _, position, _ ->
-            mostrarFormularioProducto(adapter.getItem(position))
+        lista.setOnItemClickListener { _, _, position, _ ->
+            mostrarFormularioProducto(adaptador.getItem(position))
         }
-        list.setOnItemLongClickListener { _, _, position, _ ->
-            confirmarEliminarProducto(adapter.getItem(position))
+        lista.setOnItemLongClickListener { _, _, position, _ ->
+            confirmarEliminarProducto(adaptador.getItem(position))
             true
         }
-        productsListener = repositorio.observarProductos(
+        escuchaProductos = repositorio.observarProductos(
             onResult = { items ->
                 productos = items
-                filtrarProductos(search.text.toString())
+                filtrarProductos(buscador.text.toString())
             },
             onError = { error -> mostrarError("No se pudo cargar el inventario.", error) }
         )
     }
 
     override fun onDestroy() {
-        productsListener?.remove()
+        escuchaProductos?.remove()
         super.onDestroy()
     }
 
     private fun filtrarProductos(texto: String) {
-        val term = texto.trim().lowercase()
+        val termino = texto.trim().lowercase()
         findViewById<TextView>(R.id.admin_inventory_empty).text =
             if (productos.isEmpty()) "El inventario aún no tiene productos." else "No hay resultados."
-        adapter.actualizar(productos.filter {
-            term.isBlank() || it.nombre.lowercase().contains(term) || it.codigo.lowercase().contains(term)
+        adaptador.actualizar(productos.filter {
+            termino.isBlank() || it.nombre.lowercase().contains(termino) || it.codigo.lowercase().contains(termino)
         })
     }
 
-    private fun mostrarFormularioProducto(existing: Producto?) {
-        val form = LayoutInflater.from(this).inflate(R.layout.dialog_producto, null)
-        val name = form.findViewById<EditText>(R.id.input_product_name)
-        val code = form.findViewById<EditText>(R.id.input_product_code)
-        val category = form.findViewById<EditText>(R.id.input_product_category)
-        val unit = form.findViewById<EditText>(R.id.input_product_unit)
-        val stock = form.findViewById<EditText>(R.id.input_product_stock)
-        val price = form.findViewById<EditText>(R.id.input_product_price)
-        if (existing != null) {
-            name.setText(existing.nombre)
-            code.setText(existing.codigo)
-            category.setText(existing.categoria)
-            unit.setText(existing.unidad)
-            stock.setText(existing.stock.toBigDecimal().stripTrailingZeros().toPlainString())
-            price.setText(existing.precio.roundToLong().toString())
+    private fun mostrarFormularioProducto(existente: Producto?) {
+        val formulario = LayoutInflater.from(this).inflate(R.layout.dialog_producto, null)
+        val campoNombre = formulario.findViewById<EditText>(R.id.input_product_name)
+        val campoCodigo = formulario.findViewById<EditText>(R.id.input_product_code)
+        val campoCategoria = formulario.findViewById<EditText>(R.id.input_product_category)
+        val campoUnidad = formulario.findViewById<EditText>(R.id.input_product_unit)
+        val campoStock = formulario.findViewById<EditText>(R.id.input_product_stock)
+        val campoPrecio = formulario.findViewById<EditText>(R.id.input_product_price)
+        if (existente != null) {
+            campoNombre.setText(existente.nombre)
+            campoCodigo.setText(existente.codigo)
+            campoCategoria.setText(existente.categoria)
+            campoUnidad.setText(existente.unidad)
+            campoStock.setText(existente.stock.toBigDecimal().stripTrailingZeros().toPlainString())
+            campoPrecio.setText(existente.precio.roundToLong().toString())
         } else {
-            unit.setText("pieza")
+            campoUnidad.setText("pieza")
         }
-        val dialog = AlertDialog.Builder(this)
-            .setTitle(if (existing == null) "Nuevo producto" else "Editar producto")
-            .setView(form)
+        val dialogo = AlertDialog.Builder(this)
+            .setTitle(if (existente == null) "Nuevo producto" else "Editar producto")
+            .setView(formulario)
             .setPositiveButton("Guardar", null)
             .setNegativeButton("Cancelar", null)
             .create()
-        if (existing != null) {
-            dialog.setButton(AlertDialog.BUTTON_NEUTRAL, "Eliminar") { _, _ ->
-                confirmarEliminarProducto(existing)
+        if (existente != null) {
+            dialogo.setButton(AlertDialog.BUTTON_NEUTRAL, "Eliminar") { _, _ ->
+                confirmarEliminarProducto(existente)
             }
         }
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                if (!dialog.isShowing) return@setOnClickListener
-                val productName = name.text.toString().trim()
-                val productCode = code.text.toString().trim()
-                val productStock = stock.text.toString().toDoubleOrNull()
-                val productPrice = price.text.toString().toDoubleOrNull()
-                if (productName.isBlank() || productCode.isBlank() ||
-                    category.text.toString().isBlank() || productStock == null ||
-                    productStock < 0 || productPrice == null || productPrice < 0
+        dialogo.setOnShowListener {
+            dialogo.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                if (!dialogo.isShowing) return@setOnClickListener
+                val nombre = campoNombre.text.toString().trim()
+                val codigo = campoCodigo.text.toString().trim()
+                val stock = campoStock.text.toString().toDoubleOrNull()
+                val precio = campoPrecio.text.toString().toDoubleOrNull()
+                if (nombre.isBlank() || codigo.isBlank() ||
+                    campoCategoria.text.toString().isBlank() || stock == null ||
+                    stock < 0 || precio == null || precio < 0
                 ) {
                     mostrarError("Completa los campos y usa valores numéricos no negativos para existencia y precio.")
                     return@setOnClickListener
                 }
-                val product = Producto(
-                    id = existing?.id.orEmpty(),
-                    nombre = productName,
-                    codigo = productCode,
-                    categoria = category.text.toString().trim(),
-                    unidad = unit.text.toString().trim().ifBlank { "unidad" },
-                    stock = productStock,
-                    precio = productPrice
+                val producto = Producto(
+                    id = existente?.id.orEmpty(),
+                    nombre = nombre,
+                    codigo = codigo,
+                    categoria = campoCategoria.text.toString().trim(),
+                    unidad = campoUnidad.text.toString().trim().ifBlank { "unidad" },
+                    stock = stock,
+                    precio = precio
                 )
                 val contexto = applicationContext
-                repositorio.guardarProducto(product)
+                repositorio.guardarProducto(producto)
                     .addOnFailureListener { error ->
                         contexto.avisarFallo("No se pudo guardar el producto.", error)
                     }
                 Toast.makeText(this, "Producto guardado.", Toast.LENGTH_SHORT).show()
-                dialog.dismiss()
+                dialogo.dismiss()
             }
         }
-        dialog.show()
+        dialogo.show()
     }
 
     private fun confirmarEliminarProducto(producto: Producto) {
