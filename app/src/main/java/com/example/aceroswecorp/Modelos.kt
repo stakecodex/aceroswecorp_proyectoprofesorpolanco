@@ -48,7 +48,3 @@ data class Cotizacion(
     val creadoEn: Timestamp? = null,
     val actualizadoEn: Timestamp? = null
 )
-
-fun formatearMoneda(valor: Double): String =
-    java.text.NumberFormat.getCurrencyInstance(java.util.Locale.forLanguageTag("es-CL"))
-        .format(valor)

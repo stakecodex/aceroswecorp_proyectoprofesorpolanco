@@ -38,6 +38,9 @@ internal fun etiquetaDeStock(stock: Double): EstiloEtiqueta = when {
     else -> EstiloEtiqueta.VERDE
 }
 
+fun formatearMoneda(valor: Double): String =
+    NumberFormat.getCurrencyInstance(Locale.forLanguageTag("es-CL")).format(valor)
+
 internal fun formatearCantidad(valor: Double): String =
     NumberFormat.getNumberInstance(Locale.forLanguageTag("es-CL")).format(valor)
 
