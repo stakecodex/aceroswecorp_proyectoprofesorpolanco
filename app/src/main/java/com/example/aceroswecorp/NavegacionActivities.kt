@@ -321,7 +321,7 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
         finalTotalText = findViewById(R.id.quote_final_total)
         productsAdapter = ArrayAdapter(
             this,
-            android.R.layout.simple_spinner_item,
+            R.layout.item_spinner_seleccionado,
             mutableListOf<Producto>()
         ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
         productSpinner.adapter = productsAdapter
