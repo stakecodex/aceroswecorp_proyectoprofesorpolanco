@@ -141,6 +141,7 @@ class RepositorioDatos(
             total = document.getDouble("total") ?: document.getLong("total")?.toDouble() ?: 0.0,
             estado = document.getString("estado") ?: "pendiente",
             fotoUrl = document.getString("fotoUrl"),
+            fotoRuta = document.getString("fotoRuta"),
             latitud = document.getDouble("latitud"),
             longitud = document.getDouble("longitud"),
             creadoEn = document.getTimestamp("creadoEn"),
@@ -166,5 +167,9 @@ class RepositorioDatos(
         "iva" to iva,
         "total" to total,
         "estado" to estado
+    ) + listOfNotNull(
+        fotoRuta?.let { "fotoRuta" to it },
+        latitud?.let { "latitud" to it },
+        longitud?.let { "longitud" to it }
     )
 }

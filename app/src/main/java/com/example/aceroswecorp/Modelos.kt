@@ -43,6 +43,7 @@ data class Cotizacion(
     val total: Double = 0.0,
     val estado: String = "pendiente",
     val fotoUrl: String? = null,
+    val fotoRuta: String? = null,
     val latitud: Double? = null,
     val longitud: Double? = null,
     val creadoEn: Timestamp? = null,
