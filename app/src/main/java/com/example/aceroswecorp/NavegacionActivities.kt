@@ -166,9 +166,12 @@ abstract class PantallaNavegableActivity : AppCompatActivity() {
     protected fun bindNavigation(viewId: Int, destination: Class<out AppCompatActivity>) {
         findViewById<View?>(viewId)?.setOnClickListener {
             if (destination != javaClass) {
-                startActivity(
-                    Intent(this, destination).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                )
+                val banderas = if (destination == pantallaInicio()) {
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                } else {
+                    Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                }
+                startActivity(Intent(this, destination).addFlags(banderas))
             }
         }
     }
