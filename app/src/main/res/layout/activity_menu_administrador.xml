@@ -119,6 +119,12 @@
             android:text="Cotizaciones" />
 
         <TextView
+            android:id="@+id/nav_inventario"
+            style="@style/ItemNavegacion"
+            android:drawableTop="@drawable/ic_nav_inventario"
+            android:text="Inventario" />
+
+        <TextView
             android:id="@+id/nav_reportes"
             style="@style/ItemNavegacion"
             android:drawableTop="@drawable/ic_nav_reportes"

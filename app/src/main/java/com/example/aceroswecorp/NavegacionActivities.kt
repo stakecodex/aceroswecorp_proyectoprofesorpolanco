@@ -78,13 +78,7 @@ abstract class PantallaNavegableActivity : AppCompatActivity() {
         findViewById<TextView?>(R.id.header_title)?.text = tituloPantalla
         findViewById<View?>(R.id.screen_back)?.setOnClickListener { finish() }
         bindNavigation(R.id.nav_inicio, pantallaInicio())
-        findViewById<View?>(R.id.nav_clientes)?.setOnClickListener {
-            Toast.makeText(
-                this,
-                "La gestión de clientes se habilitará en otro hito.",
-                Toast.LENGTH_SHORT
-            ).show()
-        }
+        findViewById<View?>(R.id.nav_clientes)?.setOnClickListener { avisarClientesPendiente() }
         bindNavigation(R.id.nav_inventario, pantallaInventario())
         bindNavigation(R.id.nav_cotizaciones, pantallaCotizaciones())
         bindNavigation(R.id.nav_reportes, VentasDocumentosActivity::class.java)
@@ -149,6 +143,14 @@ abstract class PantallaNavegableActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
+    protected fun avisarClientesPendiente() {
+        Toast.makeText(
+            this,
+            "La gestión de clientes se habilitará en otro hito.",
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
     protected fun avisarErrorResumen(error: Exception) {
         Log.e("AcerosWeCorp", "No se pudo cargar el resumen.", error)
         if (FirebaseAuth.getInstance().currentUser != null) {
@@ -159,7 +161,9 @@ abstract class PantallaNavegableActivity : AppCompatActivity() {
     protected fun bindNavigation(viewId: Int, destination: Class<out AppCompatActivity>) {
         findViewById<View?>(viewId)?.setOnClickListener {
             if (destination != javaClass) {
-                startActivity(Intent(this, destination))
+                startActivity(
+                    Intent(this, destination).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                )
             }
         }
     }
@@ -178,7 +182,7 @@ class MenuPrincipal : PantallaNavegableActivity() {
         bindNavigation(R.id.button_new_quote, NuevaCotizacionActivity::class.java)
         bindNavigation(R.id.button_inventory, ConsultaInventarioActivity::class.java)
         bindNavigation(R.id.button_my_quotes, MisCotizacionesActivity::class.java)
-        bindNavigation(R.id.button_clients, NuevaCotizacionActivity::class.java)
+        findViewById<View>(R.id.button_clients).setOnClickListener { avisarClientesPendiente() }
         observarResumen()
     }
 
@@ -681,6 +685,9 @@ class HistorialCotizacionesActivity : PantallaNavegableActivity() {
     override fun pantallaCotizaciones(): Class<out AppCompatActivity> =
         HistorialCotizacionesActivity::class.java
 
+    override fun pantallaInventario(): Class<out AppCompatActivity> =
+        HistorialInventarioActivity::class.java
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         adapter = CotizacionAdapter(this)
@@ -783,6 +790,9 @@ class HistorialInventarioActivity : PantallaNavegableActivity() {
 
     override fun pantallaInventario(): Class<out AppCompatActivity> =
         HistorialInventarioActivity::class.java
+
+    override fun pantallaCotizaciones(): Class<out AppCompatActivity> =
+        HistorialCotizacionesActivity::class.java
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
