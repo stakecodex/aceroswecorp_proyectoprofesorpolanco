@@ -115,19 +115,38 @@
                 android:textColor="#A9B4BF"
                 android:textSize="13sp" />
 
-            <EditText
-                android:id="@+id/edit_contrasena"
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:layout_marginTop="7dp"
-                android:background="@drawable/bg_campo"
-                android:hint="••••••••"
-                android:inputType="textPassword"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#6F7C89"
-                android:textSize="15sp" />
+                android:layout_marginTop="7dp">
+
+                <EditText
+                    android:id="@+id/edit_contrasena"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_campo"
+                    android:hint="••••••••"
+                    android:inputType="textPassword"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="84dp"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#6F7C89"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/toggle_contrasena"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_gravity="end|center_vertical"
+                    android:contentDescription="Mostrar contraseña"
+                    android:gravity="center"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="14dp"
+                    android:text="VER"
+                    android:textColor="#F0821E"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
 
             <Button
                 android:id="@+id/button_ingresar"

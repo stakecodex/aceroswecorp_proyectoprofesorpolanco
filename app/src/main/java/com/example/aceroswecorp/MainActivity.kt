@@ -3,6 +3,8 @@ package com.example.aceroswecorp
 import android.content.Intent
 import android.os.Bundle
 import android.text.InputType
+import android.text.method.HideReturnsTransformationMethod
+import android.text.method.PasswordTransformationMethod
 import android.util.Patterns
 import android.widget.Button
 import android.widget.EditText
@@ -29,6 +31,7 @@ class MainActivity : AppCompatActivity() {
 
         val editCorreo = findViewById<EditText>(R.id.edit_correo)
         val editContrasena = findViewById<EditText>(R.id.edit_contrasena)
+        configurarOjoContrasena(editContrasena, findViewById(R.id.toggle_contrasena))
 
         findViewById<Button>(R.id.button_ingresar).setOnClickListener {
             val correo = editCorreo.text.toString().trim()
@@ -131,5 +134,19 @@ class MainActivity : AppCompatActivity() {
             .setMessage(mensaje)
             .setPositiveButton("Aceptar", null)
             .show()
+    }
+
+    private fun configurarOjoContrasena(campo: EditText, ojo: TextView) {
+        var visible = false
+        ojo.setOnClickListener {
+            visible = !visible
+            val posicion = campo.selectionEnd
+            campo.transformationMethod =
+                if (visible) HideReturnsTransformationMethod.getInstance()
+                else PasswordTransformationMethod.getInstance()
+            campo.setSelection(posicion)
+            ojo.text = if (visible) "OCULTAR" else "VER"
+            ojo.contentDescription = if (visible) "Ocultar contraseña" else "Mostrar contraseña"
+        }
     }
 }
