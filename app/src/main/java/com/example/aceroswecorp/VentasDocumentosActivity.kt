@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -56,6 +57,8 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
     )
     private val repositorio by lazy { RepositorioDatos() }
     private var quotesListener: ListenerRegistration? = null
+    private var cotizaciones: List<Cotizacion> = emptyList()
+    private var busqueda = ""
 
     override fun pantallaInicio(): Class<out AppCompatActivity> =
         MenuAdministradorActivity::class.java
@@ -83,6 +86,13 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
         findViewById<Button>(R.id.button_open_website).setOnClickListener {
             abrirReferenciaWeb()
         }
+        val buscador = findViewById<EditText>(R.id.input_sales_search)
+        buscador.addTextChangedListener(
+            simpleTextWatcher {
+                busqueda = buscador.text.toString()
+                mostrarDocumentos()
+            }
+        )
         observarVentas()
     }
 
@@ -97,9 +107,10 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
         if (FirebaseAuth.getInstance().currentUser == null) return
         quotesListener = repositorio.observarCotizaciones(
             vendedorUid = null,
-            onResult = { cotizaciones ->
-                mostrarTotalDelMes(cotizaciones)
-                mostrarDocumentos(cotizaciones.take(MAXIMO_DOCUMENTOS))
+            onResult = { items ->
+                cotizaciones = items
+                mostrarTotalDelMes(items)
+                mostrarDocumentos()
             },
             onError = { error -> mostrarError("No se pudieron cargar las cotizaciones.", error) }
         )
@@ -112,15 +123,16 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
             "${total?.let(::formatearMoneda) ?: SIN_DATO}\nAprobado del mes"
     }
 
-    private fun mostrarDocumentos(cotizaciones: List<Cotizacion>) {
+    private fun mostrarDocumentos() {
+        val visibles = cotizaciones.filter { it.coincideCon(busqueda) }.take(MAXIMO_DOCUMENTOS)
         findViewById<TextView>(R.id.sales_documents_empty).apply {
-            text = "Sin cotizaciones aún"
-            visibility = if (cotizaciones.isEmpty()) View.VISIBLE else View.GONE
+            text = if (cotizaciones.isEmpty()) "Sin cotizaciones aún" else "No hay resultados."
+            visibility = if (visibles.isEmpty()) View.VISIBLE else View.GONE
         }
         val lista = findViewById<LinearLayout>(R.id.sales_documents_list)
-        val adaptador = CotizacionAdapter(this).apply { actualizar(cotizaciones) }
+        val adaptador = CotizacionAdapter(this).apply { actualizar(visibles) }
         lista.removeAllViews()
-        cotizaciones.forEachIndexed { posicion, cotizacion ->
+        visibles.forEachIndexed { posicion, cotizacion ->
             val fila = adaptador.getView(posicion, null, lista)
             val fecha = cotizacion.creadoEn?.toDate()?.let(::formatearFecha) ?: SIN_DATO
             fila.findViewById<TextView>(R.id.quote_items).text = "$fecha · Documento: $SIN_DATO"

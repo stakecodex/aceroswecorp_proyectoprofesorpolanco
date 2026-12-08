@@ -33,6 +33,7 @@
                     android:layout_marginEnd="6dp">
 
                     <TextView
+                        android:id="@+id/admin_active_count"
                         style="@style/ResumenNumero"
                         android:text="@string/sin_dato" />
 

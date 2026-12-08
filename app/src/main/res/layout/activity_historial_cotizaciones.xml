@@ -57,6 +57,7 @@
             android:textSize="11sp" />
 
         <TextView
+            android:id="@+id/admin_quotes_conversion"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginStart="4dp"

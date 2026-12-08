@@ -256,6 +256,8 @@ class MenuAdministradorActivity : PantallaNavegableActivity() {
         quotesListener = repositorio.observarCotizaciones(
             vendedorUid = null,
             onResult = { items ->
+                findViewById<TextView>(R.id.admin_active_count).text =
+                    cantidadVigentes(items).toString()
                 ultimas = items.take(MAXIMO_ULTIMAS)
                 mostrarUltimas()
                 ultimas.map(Cotizacion::vendedorUid)
@@ -703,6 +705,8 @@ class HistorialCotizacionesActivity : PantallaNavegableActivity() {
                     "${formatearMoneda(items.sumOf(Cotizacion::total))}\nTotal cotizado"
                 findViewById<TextView>(R.id.admin_quotes_count).text =
                     "${items.size}\nCotizaciones"
+                val conversion = porcentajeConversion(items)?.let { "$it%" } ?: SIN_DATO
+                findViewById<TextView>(R.id.admin_quotes_conversion).text = "$conversion\nConversión"
                 filtrarCotizaciones(search.text.toString())
             },
             onError = { error -> mostrarError("No se pudo cargar el historial de cotizaciones.", error) }
@@ -715,11 +719,7 @@ class HistorialCotizacionesActivity : PantallaNavegableActivity() {
     }
 
     private fun filtrarCotizaciones(texto: String) {
-        val term = texto.trim().lowercase()
-        adapter.actualizar(cotizaciones.filter {
-            term.isBlank() || it.cliente.lowercase().contains(term) ||
-                it.id.lowercase().contains(term) || it.vendedorUid.lowercase().contains(term)
-        })
+        adapter.actualizar(cotizaciones.filter { it.coincideCon(texto) })
     }
 
     private fun mostrarOpcionesCotizacion(cotizacion: Cotizacion) {
@@ -906,7 +906,7 @@ class HistorialInventarioActivity : PantallaNavegableActivity() {
     }
 }
 
-private fun simpleTextWatcher(onTextChanged: () -> Unit): TextWatcher =
+internal fun simpleTextWatcher(onTextChanged: () -> Unit): TextWatcher =
     object : TextWatcher {
         override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) =
