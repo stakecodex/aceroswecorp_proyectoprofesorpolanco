@@ -309,12 +309,12 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
     private lateinit var finalTotalText: TextView
     private var saving = false
     private val adjuntos = AdjuntosCotizacion(this)
-    private var productoPorRestaurar: String? = null
+    private var productoSeleccionadoId: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         adjuntos.conectar(savedInstanceState)
-        productoPorRestaurar = savedInstanceState?.getString(ESTADO_PRODUCTO)
+        productoSeleccionadoId = savedInstanceState?.getString(ESTADO_PRODUCTO)
         productSpinner = findViewById(R.id.spinner_quote_products)
         quantityInput = findViewById(R.id.input_quote_quantity)
         totalText = findViewById(R.id.quote_product_total)
@@ -333,7 +333,10 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
                 view: View?,
                 position: Int,
                 id: Long
-            ) = actualizarTotal()
+            ) {
+                productoSeleccionadoId = idProductoElegido()
+                actualizarTotal()
+            }
         }
         quantityInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -344,9 +347,7 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
 
         productsListener = repositorio.observarProductos(
             onResult = { items ->
-                productsAdapter.clear()
-                productsAdapter.addAll(items)
-                restaurarProducto(items)
+                mostrarProductos(items)
                 findViewById<Button>(R.id.button_save_quote).isEnabled = items.isNotEmpty()
                 if (items.isEmpty()) {
                     totalText.text = "Agrega productos al inventario antes de cotizar."
@@ -368,8 +369,7 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         adjuntos.guardarEstado(outState)
-        val seleccionado = productSpinner.selectedItem as? Producto
-        outState.putString(ESTADO_PRODUCTO, productoPorRestaurar ?: seleccionado?.id)
+        outState.putString(ESTADO_PRODUCTO, idProductoElegido() ?: productoSeleccionadoId)
     }
 
     override fun onDestroy() {
@@ -378,12 +378,17 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
         super.onDestroy()
     }
 
-    private fun restaurarProducto(items: List<Producto>) {
-        val id = productoPorRestaurar ?: return
-        val posicion = items.indexOfFirst { it.id == id }
+    private fun idProductoElegido(): String? = (productSpinner.selectedItem as? Producto)?.id
+
+    private fun mostrarProductos(items: List<Producto>) {
+        val actuales = (0 until productsAdapter.count).map { productsAdapter.getItem(it) }
+        if (actuales == items) return
+        val idAnterior = idProductoElegido() ?: productoSeleccionadoId
+        productsAdapter.clear()
+        productsAdapter.addAll(items)
+        val posicion = items.indexOfFirst { it.id == idAnterior }
         if (posicion >= 0) {
             productSpinner.setSelection(posicion)
-            productoPorRestaurar = null
         }
     }
 
