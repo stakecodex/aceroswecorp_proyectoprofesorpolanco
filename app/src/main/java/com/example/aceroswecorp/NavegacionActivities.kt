@@ -25,6 +25,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
+import com.google.android.gms.tasks.Task
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.ListenerRegistration
 import kotlin.math.roundToLong
@@ -85,13 +86,7 @@ abstract class PantallaNavegableActivity : AppCompatActivity() {
         bindNavigation(R.id.nav_cotizaciones, pantallaCotizaciones())
         bindNavigation(R.id.nav_reportes, VentasDocumentosActivity::class.java)
         bindNavigation(R.id.nav_ventas, VentasDocumentosActivity::class.java)
-        findViewById<View?>(R.id.nav_usuarios)?.setOnClickListener {
-            Toast.makeText(
-                this,
-                "La gestión de usuarios estará disponible próximamente.",
-                Toast.LENGTH_SHORT
-            ).show()
-        }
+        findViewById<View?>(R.id.nav_usuarios)?.setOnClickListener { avisarUsuariosPendiente() }
 
         val uid = FirebaseAuth.getInstance().currentUser?.uid
         if (uid != null) {
@@ -149,10 +144,14 @@ abstract class PantallaNavegableActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
-    protected fun avisarClientesPendiente() {
+    protected fun avisarClientesPendiente() = avisarPendiente("clientes")
+
+    protected fun avisarUsuariosPendiente() = avisarPendiente("usuarios")
+
+    private fun avisarPendiente(gestion: String) {
         Toast.makeText(
             this,
-            "La gestión de clientes estará disponible próximamente.",
+            "La gestión de $gestion estará disponible próximamente.",
             Toast.LENGTH_SHORT
         ).show()
     }
@@ -245,13 +244,7 @@ class MenuAdministradorActivity : PantallaNavegableActivity() {
         configurarCerrarSesion()
         bindNavigation(R.id.admin_quotes, HistorialCotizacionesActivity::class.java)
         bindNavigation(R.id.admin_reports, VentasDocumentosActivity::class.java)
-        findViewById<View>(R.id.admin_users).setOnClickListener {
-            Toast.makeText(
-                this,
-                "La gestión de usuarios estará disponible próximamente.",
-                Toast.LENGTH_SHORT
-            ).show()
-        }
+        findViewById<View>(R.id.admin_users).setOnClickListener { avisarUsuariosPendiente() }
         observarUltimas()
     }
 
@@ -341,24 +334,11 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
         ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
         selectorProductos.adapter = adaptadorProductos
 
-        selectorProductos.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onNothingSelected(parent: AdapterView<*>?) = actualizarTotal()
-            override fun onItemSelected(
-                parent: AdapterView<*>?,
-                view: View?,
-                position: Int,
-                id: Long
-            ) {
-                productoSeleccionadoId = idProductoElegido()
-                actualizarTotal()
-            }
+        selectorProductos.alSeleccionar(alQuedarVacio = ::actualizarTotal) {
+            productoSeleccionadoId = idProductoElegido()
+            actualizarTotal()
         }
-        campoCantidad.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) =
-                actualizarTotal()
-            override fun afterTextChanged(s: Editable?) = Unit
-        })
+        campoCantidad.addTextChangedListener(simpleTextWatcher { actualizarTotal() })
 
         escuchaProductos = repositorio.observarProductos(
             onResult = { items ->
@@ -494,20 +474,11 @@ class ConsultaInventarioActivity : PantallaNavegableActivity() {
         vacio.text = "No hay productos para mostrar."
 
         buscador.addTextChangedListener(simpleTextWatcher { filtrar(buscador.text.toString()) })
-        selectorCategorias.onItemSelectedListener =
-            object : AdapterView.OnItemSelectedListener {
-                override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-                override fun onItemSelected(
-                    parent: AdapterView<*>?,
-                    view: View?,
-                    position: Int,
-                    id: Long
-                ) {
-                    categoriaSeleccionada = parent?.getItemAtPosition(position)?.toString()
-                        ?: "Todas las categorías"
-                    filtrar(buscador.text.toString())
-                }
-            }
+        selectorCategorias.alSeleccionar { posicion ->
+            categoriaSeleccionada = selectorCategorias.getItemAtPosition(posicion)?.toString()
+                ?: "Todas las categorías"
+            filtrar(buscador.text.toString())
+        }
         lista.setOnItemClickListener { _, _, position, _ ->
             val producto = adaptador.getItem(position)
             AlertDialog.Builder(this)
@@ -763,20 +734,12 @@ class HistorialCotizacionesActivity : PantallaNavegableActivity() {
     }
 
     private fun confirmarEliminar(cotizacion: Cotizacion) {
-        AlertDialog.Builder(this)
-            .setTitle("Eliminar cotización")
-            .setMessage("¿Eliminar la cotización de ${cotizacion.cliente}? Esta acción no se puede deshacer.")
-            .setPositiveButton("Eliminar") { _, _ ->
-                repositorio.eliminarCotizacion(cotizacion.id)
-                    .addOnSuccessListener {
-                        Toast.makeText(this, "Cotización eliminada.", Toast.LENGTH_SHORT).show()
-                    }
-                    .addOnFailureListener { error ->
-                        mostrarError("No se pudo eliminar la cotización.", error)
-                    }
-            }
-            .setNegativeButton("Cancelar", null)
-            .show()
+        confirmarEliminacion(
+            titulo = "Eliminar cotización",
+            pregunta = "¿Eliminar la cotización de ${cotizacion.cliente}? Esta acción no se puede deshacer.",
+            avisoExito = "Cotización eliminada.",
+            avisoFallo = "No se pudo eliminar la cotización."
+        ) { repositorio.eliminarCotizacion(cotizacion.id) }
     }
 }
 
@@ -906,21 +869,43 @@ class HistorialInventarioActivity : PantallaNavegableActivity() {
     }
 
     private fun confirmarEliminarProducto(producto: Producto) {
-        AlertDialog.Builder(this)
-            .setTitle("Eliminar producto")
-            .setMessage("¿Eliminar ${producto.nombre} del inventario?")
-            .setPositiveButton("Eliminar") { _, _ ->
-                repositorio.eliminarProducto(producto.id)
-                    .addOnSuccessListener {
-                        Toast.makeText(this, "Producto eliminado.", Toast.LENGTH_SHORT).show()
-                    }
-                    .addOnFailureListener { error ->
-                        mostrarError("No se pudo eliminar el producto.", error)
-                    }
-            }
-            .setNegativeButton("Cancelar", null)
-            .show()
+        confirmarEliminacion(
+            titulo = "Eliminar producto",
+            pregunta = "¿Eliminar ${producto.nombre} del inventario?",
+            avisoExito = "Producto eliminado.",
+            avisoFallo = "No se pudo eliminar el producto."
+        ) { repositorio.eliminarProducto(producto.id) }
     }
+}
+
+private fun Spinner.alSeleccionar(alQuedarVacio: () -> Unit = {}, alElegir: (Int) -> Unit) {
+    onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+        override fun onNothingSelected(parent: AdapterView<*>?) = alQuedarVacio()
+
+        override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) =
+            alElegir(position)
+    }
+}
+
+private fun AppCompatActivity.confirmarEliminacion(
+    titulo: String,
+    pregunta: String,
+    avisoExito: String,
+    avisoFallo: String,
+    eliminar: () -> Task<Void>
+) {
+    AlertDialog.Builder(this)
+        .setTitle(titulo)
+        .setMessage(pregunta)
+        .setPositiveButton("Eliminar") { _, _ ->
+            eliminar()
+                .addOnSuccessListener {
+                    Toast.makeText(this, avisoExito, Toast.LENGTH_SHORT).show()
+                }
+                .addOnFailureListener { error -> mostrarError(avisoFallo, error) }
+        }
+        .setNegativeButton("Cancelar", null)
+        .show()
 }
 
 internal fun simpleTextWatcher(onTextChanged: () -> Unit): TextWatcher =

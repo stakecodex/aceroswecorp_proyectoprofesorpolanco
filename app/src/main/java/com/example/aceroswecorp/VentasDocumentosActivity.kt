@@ -192,28 +192,26 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
                 }
                 val cuerpo = conexion.inputStream.bufferedReader().use { it.readText() }
                 val tasa = JSONObject(cuerpo).getJSONObject("rates").getDouble("CLP")
-                runOnUiThread {
-                    if (!isFinishing && !isDestroyed) {
-                        resultado.text = "1 USD = ${formatearMoneda(tasa)}"
-                    }
-                }
+                enPantallaActiva { resultado.text = "1 USD = ${formatearMoneda(tasa)}" }
             } catch (error: IOException) {
-                runOnUiThread {
-                    if (!isFinishing && !isDestroyed) {
-                        resultado.text = "No se pudo consultar el tipo de cambio."
-                        mostrarError("Revisa tu conexión e inténtalo nuevamente.", error)
-                    }
+                enPantallaActiva {
+                    resultado.text = "No se pudo consultar el tipo de cambio."
+                    mostrarError("Revisa tu conexión e inténtalo nuevamente.", error)
                 }
             } catch (error: JSONException) {
-                runOnUiThread {
-                    if (!isFinishing && !isDestroyed) {
-                        resultado.text = "La respuesta del servicio no tiene el formato esperado."
-                        mostrarError("No se pudo interpretar el tipo de cambio.", error)
-                    }
+                enPantallaActiva {
+                    resultado.text = "La respuesta del servicio no tiene el formato esperado."
+                    mostrarError("No se pudo interpretar el tipo de cambio.", error)
                 }
             } finally {
                 conexion?.disconnect()
             }
+        }
+    }
+
+    private fun enPantallaActiva(accion: () -> Unit) {
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed) accion()
         }
     }
 
