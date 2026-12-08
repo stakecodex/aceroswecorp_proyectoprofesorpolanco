@@ -51,6 +51,7 @@ class RegistroActivity : AppCompatActivity() {
             } else if (contrasena != confirmar) {
                 mostrarError("Las contraseñas no coinciden.")
             } else {
+                habilitarRegistro(false)
                 auth.createUserWithEmailAndPassword(correo, contrasena)
                     .addOnSuccessListener { resultado ->
                         val uid = resultado.user?.uid
@@ -59,6 +60,7 @@ class RegistroActivity : AppCompatActivity() {
                         }
                     }
                     .addOnFailureListener { error ->
+                        habilitarRegistro(true)
                         if (error is FirebaseAuthUserCollisionException) {
                             mostrarError("Ese correo ya está registrado.")
                         } else {
@@ -87,8 +89,14 @@ class RegistroActivity : AppCompatActivity() {
                 startActivity(intent)
             }
             .addOnFailureListener {
-                mostrarError("La cuenta se creó, pero no se pudo guardar el perfil.")
+                auth.currentUser?.delete()
+                habilitarRegistro(true)
+                mostrarError("No se pudo crear la cuenta. Inténtalo nuevamente.")
             }
+    }
+
+    private fun habilitarRegistro(habilitado: Boolean) {
+        findViewById<Button>(R.id.button_registrar).isEnabled = habilitado
     }
 
     private fun mostrarError(mensaje: String) {

@@ -57,11 +57,6 @@ internal class AdjuntosCotizacion(private val activity: AppCompatActivity) {
         longitud?.let { estado.putDouble(ESTADO_LONGITUD, it) }
     }
 
-    fun habilitar(habilitado: Boolean) {
-        activity.findViewById<Button>(R.id.button_attach_photo).isEnabled = habilitado
-        activity.findViewById<Button>(R.id.button_register_location).isEnabled = habilitado
-    }
-
     fun detener() = ubicacion.detener()
 
     private fun abrirCamara() {

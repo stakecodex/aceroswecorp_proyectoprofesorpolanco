@@ -446,19 +446,13 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
             longitud = adjuntos.longitud
         )
         saving = true
-        adjuntos.habilitar(false)
-        findViewById<Button>(R.id.button_save_quote).isEnabled = false
+        val contexto = applicationContext
         repositorio.crearCotizacion(cotizacion)
-            .addOnSuccessListener {
-                Toast.makeText(this, "Cotización guardada.", Toast.LENGTH_SHORT).show()
-                finish()
-            }
             .addOnFailureListener { error ->
-                saving = false
-                findViewById<Button>(R.id.button_save_quote).isEnabled = true
-                adjuntos.habilitar(true)
-                mostrarError("No se pudo guardar la cotización.", error)
+                contexto.avisarFallo("No se pudo guardar la cotización.", error)
             }
+        Toast.makeText(this, "Cotización guardada.", Toast.LENGTH_SHORT).show()
+        finish()
     }
 
     private companion object {
@@ -861,6 +855,7 @@ class HistorialInventarioActivity : PantallaNavegableActivity() {
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                if (!dialog.isShowing) return@setOnClickListener
                 val productName = name.text.toString().trim()
                 val productCode = code.text.toString().trim()
                 val productStock = stock.text.toString().toDoubleOrNull()
@@ -881,14 +876,13 @@ class HistorialInventarioActivity : PantallaNavegableActivity() {
                     stock = productStock,
                     precio = productPrice
                 )
+                val contexto = applicationContext
                 repositorio.guardarProducto(product)
-                    .addOnSuccessListener {
-                        Toast.makeText(this, "Producto guardado.", Toast.LENGTH_SHORT).show()
-                        dialog.dismiss()
-                    }
                     .addOnFailureListener { error ->
-                        mostrarError("No se pudo guardar el producto.", error)
+                        contexto.avisarFallo("No se pudo guardar el producto.", error)
                     }
+                Toast.makeText(this, "Producto guardado.", Toast.LENGTH_SHORT).show()
+                dialog.dismiss()
             }
         }
         dialog.show()
