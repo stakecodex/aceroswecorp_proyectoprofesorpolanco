@@ -42,7 +42,6 @@ data class Cotizacion(
     val iva: Double = 0.19,
     val total: Double = 0.0,
     val estado: String = "pendiente",
-    val fotoUrl: String? = null,
     val fotoRuta: String? = null,
     val latitud: Double? = null,
     val longitud: Double? = null,

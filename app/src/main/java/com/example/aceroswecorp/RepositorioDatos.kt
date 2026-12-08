@@ -143,7 +143,6 @@ class RepositorioDatos(
             iva = document.getDouble("iva") ?: 0.19,
             total = document.getDouble("total") ?: document.getLong("total")?.toDouble() ?: 0.0,
             estado = document.getString("estado") ?: "pendiente",
-            fotoUrl = document.getString("fotoUrl"),
             fotoRuta = document.getString("fotoRuta"),
             latitud = document.getDouble("latitud"),
             longitud = document.getDouble("longitud"),
