@@ -1,83 +1,78 @@
 # Estado del proyecto y pendientes de entrega
 
-**Revisión:** 19-11-2026  
-**Rama:** `hito3-layouts-firestore-tests`  
-**Pull request:** [#2 — Diseño móvil y reglas de Firestore con pruebas](https://github.com/stakecodex/aceroswecorp_proyectoprofesorpolanco/pull/2)  
-**Último commit:** `7ad5415` — `Completa persistencia y funciones de Hito 4`
+**Revisión:** 08-12-2026  
+**Rama:** `hito-foto-ubicacion` (sin push ni fusión a `main`)  
+**Versión probada:** commit `3aa8d2e`  
+**Entrega:** 09-12-2026
 
-Este documento resume lo implementado y lo que aún requiere publicación, comprobación manual o evidencia. La matriz detallada está en [REGISTRO_PRUEBAS_Y_MATRIZ_TRAZABILIDAD.md](./REGISTRO_PRUEBAS_Y_MATRIZ_TRAZABILIDAD.md).
+Este documento resume lo implementado y lo que aún requiere comprobación o evidencia. La matriz detallada está en [REGISTRO_PRUEBAS_Y_MATRIZ_TRAZABILIDAD.md](./REGISTRO_PRUEBAS_Y_MATRIZ_TRAZABILIDAD.md) y las capturas en [`evidencia/`](./evidencia/).
 
 ## Hecho
 
-### Diseño y pantallas
+### Aplicación
 
-- Se aplicó el estilo compartido a las pantallas pendientes: encabezado, logo, franja y tarjetas.
-- Inventario y cotizaciones usan listas dinámicas con adaptadores; se retiraron las tarjetas de datos estáticos de esas vistas.
-- Los menús muestran el nombre y el rol leídos de `perfiles`.
-
-### Persistencia y permisos
-
-- Se agregaron los modelos `PerfilUsuario`, `Producto`, `ItemCotizacion` y `Cotizacion`.
+- Pantallas con el estilo compartido; inventario y cotizaciones usan listas dinámicas leídas de Firestore.
 - Productos: consulta para usuarios autorizados; crear, editar y eliminar desde el inventario de administrador.
-- Cotizaciones: el vendedor crea, consulta y actualiza las propias; el administrador consulta y puede eliminarlas. El vendedor no elimina cotizaciones, de acuerdo con las reglas actuales.
-- Se conservan las reglas de Firestore por UID y rol y sus **10 pruebas** con emulador.
-- Se añadieron reglas de Storage para `usuarios/{uid}/fotos/{fileName}`. El propietario administra sus fotos y el administrador activo puede consultarlas. Sus **4 pruebas** con emuladores están aprobadas.
-
-### Integración Android
-
-- Cámara con Activity Result API y carga de fotos a Firebase Storage; no se guardan imágenes base64 en Firestore.
-- Solicitud de ubicación con manejo de permisos, servicio desactivado y ausencia de ubicación reciente.
+- Cotizaciones: el vendedor crea y consulta las propias, con foto y ubicación opcionales; el administrador las consulta todas y busca por cliente o folio.
+- Se retiraron ocho pantallas de administrador que no tenían funcionalidad.
+- Ubicación con manejo de permiso denegado, servicio desactivado y ausencia de ubicación reciente.
 - Consulta de `rates.CLP` en un hilo de trabajo, diálogo con tres acciones y apertura HTTPS con `ACTION_VIEW`.
-- Se generó el APK de depuración: `app/build/outputs/apk/debug/app-debug.apk`.
 
-### Validación automatizada
+### Conservación de las fotos
 
-- `npm run test:rules`: **10/10** aprobadas.
-- `npm run test:storage`: **4/4** aprobadas.
-- `:app:assembleDebug`, `:app:testDebugUnitTest`, `:app:connectedDebugAndroidTest` y `:app:lintDebug`: completados correctamente.
-- La prueba instrumentada comprueba que la pantalla de login muestra las acciones principales.
-- `app/google-services.json` y `local.properties` son configuraciones locales ignoradas por Git; no se incluyeron en el commit.
+Las fotos se guardan en el almacenamiento privado de la aplicación (`files/fotos/`) y en Firestore solo queda la ruta relativa en el campo `fotoRuta`. No se guardan imágenes codificadas en documentos.
+
+**Justificación:** Firebase Storage requiere un plan de pago y el proyecto usa el plan gratuito. El enunciado permite otra estrategia persistente justificada.
+
+**Limitaciones:** la foto solo se ve en el teléfono que la tomó y se pierde si se desinstala la aplicación o se borran sus datos. El administrador no la ve desde otro dispositivo.
+
+`storage.rules` y sus pruebas siguen en el repositorio, pero la aplicación no usa Firebase Storage.
+
+### Validación del 08-12-2026
+
+- `npm run test:rules`: **10/10** aprobadas ([salida](./evidencia/test-reglas.txt)).
+- `:app:assembleDebug` correcto; 7 pruebas unitarias aprobadas; `:app:lintDebug` con 0 errores y 243 advertencias.
+- Pruebas manuales en un Samsung SM-S908E con Android 16: **A1 a A7** (vendedor) y **B1 a B4** (administrador) aprobadas.
+- Tipo de cambio en línea, acción "Más tarde" del diálogo y apertura del enlace HTTPS: aprobadas.
+- APK de depuración: `app/build/outputs/apk/debug/app-debug.apk`.
+- `app/google-services.json` y `local.properties` son configuraciones locales ignoradas por Git.
 
 ## Pendiente
 
-### 1. Publicar las reglas de Firestore — pendiente a propósito
+### 1. Confirmar las reglas de Firestore en la consola
 
-Las reglas **no están publicadas** en el proyecto `aceroswecorp`; el modo de prueba puede seguir activo. La Firebase CLI requiere autenticación. Antes de publicar:
+El equipo informa que las reglas están publicadas en el proyecto `aceroswecorp`, pero **no se verificó**. Revisar Firestore > Reglas y guardar una captura **antes del 10-12-2026**, fecha en que vence el modo de prueba indicado en el requerimiento original.
 
-1. Iniciar sesión con `firebase login`.
-2. Confirmar que el proyecto seleccionado es `aceroswecorp`.
-3. Publicar `firestore.rules` y comprobar el resultado en Firebase Console.
-4. Guardar una captura de Firestore > Reglas como evidencia.
+### 2. Casos no verificados
 
-La publicación se debe completar antes del vencimiento del modo de prueba indicado en el requerimiento original: **antes del 10-12-2026**. Las pruebas locales no publican reglas.
+- Registro de cuenta y creación del perfil.
+- Contraseña incorrecta y correo inválido.
+- Cierre de sesión: vuelta al login e historial limpio.
+- Guardar, crear y eliminar productos desde la aplicación.
+- Actualizar las notas de una cotización existente.
+- Que un vendedor no vea las cotizaciones de otro, con dos cuentas reales.
+- Ubicación encendida pero sin lectura reciente.
+- Tipo de cambio sin conexión.
+- Acciones "Confirmar" y "Cancelar" del diálogo.
+- Pantallas de Clientes y Usuarios.
+- Giro de pantalla en el teléfono.
+- Prueba instrumentada sobre la versión actual (la última ejecución es del 19-11-2026).
+- Comparación visual con el canvas **“Layouts App Móvil Aceros We-Corp”**.
 
-### 2. Publicar reglas de Firebase Storage
+### 3. Detalles observados, sin corregir
 
-- Las reglas están implementadas y las pruebas locales pasan, pero **tampoco se han publicado** en el proyecto real.
-- Confirmar que Firebase Storage está habilitado y que el bucket del proyecto está configurado.
-- Luego publicar `storage.rules` y guardar evidencia. La publicación cambia permisos de acceso y debe verificarse en Firebase Console.
+- Los indicadores "Última actualización", "Vencen hoy", "Por vencer" y "Por cobrar" muestran "—".
+- El stock se lee en singular ("Stock 90 unidad").
+- La barra inferior de administrador cambia entre pantallas: cinco opciones en el menú, cuatro en los historiales, y "Reportes" pasa a llamarse "Ventas" en la pantalla de ventas.
+- Los diálogos y listas desplegables se ven claros sobre la interfaz oscura.
+- La aplicación usa el ícono por defecto de Android.
 
-### 3. Completar pruebas manuales de la aplicación
+### 4. Datos de prueba por limpiar
 
-Usar cuentas de prueba autorizadas y registrar capturas o video:
-
-- Registro, perfil asociado al UID, login según rol, errores de autenticación y cierre de sesión.
-- CRUD de productos como administrador; consulta del inventario como vendedor.
-- Crear, listar y actualizar notas de cotizaciones propias; revisar acceso de administrador.
-- Subir una foto a Storage y verificar que queda en la ruta del usuario.
-- Probar ubicación con permiso concedido, denegado y servicio desactivado.
-- Probar tipo de cambio con conexión y sin conexión, acciones del diálogo y apertura del enlace HTTPS.
-
-No usar cuentas ni datos de producción como datos de prueba. Registrar resultados en la matriz de trazabilidad.
-
-### 4. Revisar visualmente las pantallas
-
-- Abrir las pantallas en un dispositivo o emulador y compararlas con el canvas **“Layouts App Móvil Aceros We-Corp”**.
-- Guardar capturas de cada pantalla y registrar cualquier diferencia. El código aplica el estilo compartido, pero esta comparación visual todavía no se ha realizado.
+Quedaron cuatro cotizaciones de prueba en Firestore (`COT-PSXRD8`, `COT-ZVBELB`, `COT-UZZRHX`, `COT-ZKWXSY`). La primera incluye una ubicación real.
 
 ### 5. Cerrar la entrega
 
+- Revisar y fusionar la rama en `main`.
+- Generar el paquete de entrega (APK y ZIP del código sin configuraciones locales).
 - Preparar y registrar la demostración final.
-- Adjuntar evidencia de las pruebas manuales y publicaciones.
-- Revisar y fusionar el PR #2 después de la revisión del equipo.
-

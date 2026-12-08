@@ -1,0 +1,56 @@
+Pruebas de reglas de Firestore (npm run test:rules)
+Fecha: 08-12-2026 | Commit: 3aa8d2e | Node v24.19.0 | Firebase CLI 15.38.1 | Java 25.0.4 | emulador local
+Ejecutadas sobre una copia temporal de package.json, tests/, firebase.json y firestore.rules.
+
+
+> test:rules
+> firebase emulators:exec --only firestore --project demo-aceroswecorp "node --test tests/firestore.rules.test.cjs"
+
+i  emulators: Starting emulators: firestore
+i  emulators: Detected demo project ID "demo-aceroswecorp", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  firestore: downloading cloud-firestore-emulator-v1.22.0.jar...
+
+i  firestore: Firestore Emulator logging to firestore-debug.log
++  firestore: Firestore Emulator was started in standard edition.
++  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: node --test tests/firestore.rules.test.cjs
+✔ FW-01 vendedor lee su perfil, pero no el perfil de otro vendedor (2843.8274ms)
+[2026-12-08T21:46:23.307Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x83362958 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L27:24 for 'create' @ L27, evaluation error at L44:32 for 'update' @ L44, false for 'create' @ L27
+✔ FW-02 registro solo permite crear el perfil propio con rol vendedor (615.2768ms)
+[2026-12-08T21:46:23.494Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x8336295a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L44:32 for 'update' @ L44, false for 'update' @ L44
+[2026-12-08T21:46:23.540Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x8336295b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L44:32 for 'delete' @ L44, false for 'delete' @ L44
+✔ FW-03 vendedor no puede cambiar su rol ni eliminar su perfil (229.9427ms)
+✔ FW-04 administrador puede leer y actualizar perfiles (214.0652ms)
+[2026-12-08T21:46:23.961Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x83362961 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L49:40 for 'create' @ L49, evaluation error at L49:40 for 'update' @ L49, false for 'create' @ L49
+[2026-12-08T21:46:23.990Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x83362962 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L49:40 for 'update' @ L49, false for 'update' @ L49
+[2026-12-08T21:46:24.010Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x83362963 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L49:40 for 'delete' @ L49, false for 'delete' @ L49
+✔ FW-05 vendedor y administrador pueden leer productos; solo administrador los modifica (448.5535ms)
+✔ FW-06 vendedor solo lee cotizaciones propias y no puede consultar toda la colección (442.6464ms)
+[2026-12-08T21:46:24.839Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x83362969 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L55:24 for 'create' @ L55, evaluation error at L57:24 for 'update' @ L57, false for 'create' @ L55
+✔ FW-07 vendedor crea cotizaciones propias y no puede suplantar otro vendedor (192.627ms)
+[2026-12-08T21:46:24.995Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x8336296b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L57:24 for 'update' @ L57, false for 'update' @ L57
+✔ FW-08 vendedor actualiza su cotización sin cambiar vendedorUid (156.3506ms)
+✔ FW-09 administrador consulta y elimina cotizaciones de cualquier vendedor (297.2479ms)
+✔ FW-10 usuario sin autenticar no lee datos protegidos (194.9404ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6107.9649
++  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+!  Firestore Emulator has exited upon receiving signal: SIGINT
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

@@ -1,0 +1,9 @@
+B1: alternar Cotizaciones e Inventario como administrador (adb, dumpsys activity, 08-12-2026)
+Pila de actividades de la app, la visible primero:
+
+0. Menu administrador ['MenuAdministradorActivity']
+1. nav_cotizaciones  ['HistorialCotizacionesActivity', 'MenuAdministradorActivity']
+2. nav_inventario    ['HistorialInventarioActivity', 'HistorialCotizacionesActivity', 'MenuAdministradorActivity']
+3. nav_cotizaciones  ['HistorialCotizacionesActivity', 'HistorialInventarioActivity', 'MenuAdministradorActivity']
+4. nav_inventario    ['HistorialInventarioActivity', 'HistorialCotizacionesActivity', 'MenuAdministradorActivity']
+5. nav_inicio        ['MenuAdministradorActivity']

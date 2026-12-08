@@ -1,0 +1,9 @@
+A5: Nueva cotizacion, Inicio, Atras (adb, dumpsys activity, 08-12-2026)
+Pila de actividades de la app, la visible primero:
+
+1. App abierta          [MenuPrincipal]
+2. NUEVA COTIZACION     [NuevaCotizacionActivity, MenuPrincipal]
+3. Pestana Inicio       [MenuPrincipal]
+4. Boton Atras          []   ventana activa: com.sec.android.app.launcher (pantalla de inicio del telefono)
+
+No se incluye captura del paso 4 porque mostraria las aplicaciones personales del telefono.
