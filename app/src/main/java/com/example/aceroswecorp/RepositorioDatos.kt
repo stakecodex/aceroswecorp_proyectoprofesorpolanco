@@ -107,6 +107,9 @@ class RepositorioDatos(
             .addOnFailureListener(onError)
     }
 
+    private fun DocumentSnapshot.marcaDeTiempo(campo: String): Timestamp? =
+        getTimestamp(campo, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+
     private fun toProducto(document: DocumentSnapshot) = Producto(
         id = document.id,
         nombre = document.getString("nombre").orEmpty(),
@@ -115,7 +118,7 @@ class RepositorioDatos(
         unidad = document.getString("unidad") ?: "unidad",
         stock = document.getDouble("stock") ?: document.getLong("stock")?.toDouble() ?: 0.0,
         precio = document.getDouble("precio") ?: document.getLong("precio")?.toDouble() ?: 0.0,
-        actualizadoEn = document.getTimestamp("actualizadoEn")
+        actualizadoEn = document.marcaDeTiempo("actualizadoEn")
     )
 
     private fun toCotizacion(document: DocumentSnapshot): Cotizacion {
@@ -144,8 +147,8 @@ class RepositorioDatos(
             fotoRuta = document.getString("fotoRuta"),
             latitud = document.getDouble("latitud"),
             longitud = document.getDouble("longitud"),
-            creadoEn = document.getTimestamp("creadoEn"),
-            actualizadoEn = document.getTimestamp("actualizadoEn")
+            creadoEn = document.marcaDeTiempo("creadoEn"),
+            actualizadoEn = document.marcaDeTiempo("actualizadoEn")
         )
     }
 

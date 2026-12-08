@@ -99,7 +99,11 @@ abstract class PantallaNavegableActivity : AppCompatActivity() {
                 onResult = { perfil ->
                     if (perfil == null || !perfil.activo) {
                         FirebaseAuth.getInstance().signOut()
-                        mostrarError("Tu perfil no está disponible o está desactivado.")
+                        Toast.makeText(
+                            applicationContext,
+                            "Tu perfil no está disponible o está desactivado.",
+                            Toast.LENGTH_LONG
+                        ).show()
                         volverAlLogin()
                     } else {
                         findViewById<TextView?>(R.id.header_subtitle)?.text =

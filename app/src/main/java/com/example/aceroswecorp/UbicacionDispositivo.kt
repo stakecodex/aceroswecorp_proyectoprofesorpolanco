@@ -73,7 +73,13 @@ internal class UbicacionDispositivo(
         try {
             val activos = candidatos.filter { administrador.isProviderEnabled(it) }
             if (activos.isEmpty()) {
-                onFallo("Activa la ubicación del dispositivo e inténtalo nuevamente.")
+                onFallo(
+                    if (tienePermiso(Manifest.permission.ACCESS_FINE_LOCATION)) {
+                        "Activa la ubicación del dispositivo e inténtalo nuevamente."
+                    } else {
+                        "Activa la ubicación o permite la ubicación precisa."
+                    }
+                )
                 return
             }
             val reciente = activos

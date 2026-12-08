@@ -10,6 +10,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 
@@ -42,8 +43,14 @@ class MainActivity : AppCompatActivity() {
                     .addOnSuccessListener {
                         abrirMenuSegunRol()
                     }
-                    .addOnFailureListener {
-                        mostrarError("Correo o contraseña incorrectos.")
+                    .addOnFailureListener { error ->
+                        mostrarError(
+                            if (error is FirebaseNetworkException) {
+                                "Sin conexión. Revisa tu internet e inténtalo nuevamente."
+                            } else {
+                                "Correo o contraseña incorrectos."
+                            }
+                        )
                     }
             }
         }
@@ -72,6 +79,9 @@ class MainActivity : AppCompatActivity() {
                 if (!documento.exists()) {
                     auth.signOut()
                     mostrarError("Tu cuenta no tiene un perfil asignado.")
+                } else if (documento.getBoolean("activo") != true) {
+                    auth.signOut()
+                    mostrarError("Tu perfil está desactivado.")
                 } else {
                     val rol = documento.getString("rol")
                     val destino = if (rol == "administrador") {
