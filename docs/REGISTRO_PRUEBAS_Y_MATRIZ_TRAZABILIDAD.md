@@ -5,7 +5,7 @@
 **Revisión:** 08-12-2026
 
 **Alcance:** autenticación, persistencia, vistas móviles, fotos en almacenamiento local e integración del dispositivo
-**Estado:** pruebas de reglas y pruebas manuales en un teléfono ejecutadas el 08-12-2026 sobre el commit `3aa8d2e`. Quedan casos sin verificar (ver tablas), incluida la comprobación de las reglas publicadas en la consola de Firebase.
+**Estado:** pruebas de reglas y pruebas manuales en un teléfono ejecutadas el 08-12-2026 sobre el commit `3aa8d2e`. Quedan casos sin verificar (ver tablas). Reglas publicadas: Verificado en la consola de Firebase el 8-12-2026 (reglas por rol publicadas ese día a las 3:29 p.m., sin fecha de vencimiento). Sin captura en el repositorio.
 
 ## Ejecución reproducible
 
@@ -26,7 +26,7 @@ Para validar los recursos Android se requiere el `google-services.json` del equi
 .\gradlew.bat :app:assembleDebug
 ```
 
-No basta con añadir `firestore.rules` al repositorio para cambiar la configuración de Firebase. Una persona con acceso al proyecto debe publicar las reglas antes de que venza el modo de prueba y guardar la evidencia de esa publicación. El equipo informa que ya están publicadas; no se verificó en la consola.
+No basta con añadir `firestore.rules` al repositorio para cambiar la configuración de Firebase. Una persona con acceso al proyecto debe publicar las reglas antes de que venza el modo de prueba y guardar la evidencia de esa publicación. Verificado en la consola de Firebase el 8-12-2026 (reglas por rol publicadas ese día a las 3:29 p.m., sin fecha de vencimiento). Sin captura en el repositorio.
 
 ## Registro de ejecución
 
@@ -37,7 +37,7 @@ No basta con añadir `firestore.rules` al repositorio para cambiar la configurac
 | RUN-ANDROID-01 | 19-11-2026 | Android SDK local; Java 25.0.3; `google-services.json` local | Build debug y pruebas unitarias aprobados | Salida de `:app:assembleDebug` y `:app:testDebugUnitTest` |
 | RUN-UI-01 | 19-11-2026 | Emulador Pixel 6a; Android 17 | Aprobado: pantalla de login muestra las acciones principales | Salida de `:app:connectedDebugAndroidTest` |
 | RUN-APP-01 | 08-12-2026 | Samsung SM-S908E; Android 16; `installDebug` del commit `3aa8d2e`; cuentas vendedor y administrador | Aprobados A1 a A7 y B1 a B4; casos APP con resultado individual | Carpeta [`evidencia/`](./evidencia/) |
-| RUN-FIREBASE-01 | Pendiente | Proyecto AcerosWecorp | No verificado: publicación informada por el equipo, sin comprobación en consola | Falta captura de Firestore > Reglas |
+| RUN-FIREBASE-01 | 08-12-2026 | Proyecto AcerosWecorp | Verificado en la consola de Firebase el 8-12-2026 (reglas por rol publicadas ese día a las 3:29 p.m., sin fecha de vencimiento). Sin captura en el repositorio. | Comprobación en consola informada por el usuario |
 | RUN-FW-02 | 08-12-2026 | Firestore Emulator; Node 24.19.0; Firebase CLI 15.38.1; Java 25.0.4 | Aprobado: 10/10 casos | [`evidencia/test-reglas.txt`](./evidencia/test-reglas.txt) |
 | RUN-ANDROID-02 | 08-12-2026 | Android SDK local; Java 25.0.4; commit `3aa8d2e` | Build debug aprobado; 7 pruebas unitarias aprobadas; lint con 0 errores y 243 advertencias; prueba instrumentada compilada, no ejecutada | Salida de `:app:assembleDebug`, `:app:testDebugUnitTest` y `:app:lintDebug` (sin archivo adjunto) |
 
@@ -52,16 +52,16 @@ Al completar una ejecución, registrar fecha, versión/entorno, resultado por ca
 | AUTH-01 | Registro crea cuenta y perfil propio con rol `vendedor`; el rol no se elige desde la app. | APP-01, FW-02 | Regla aprobada en emulador (08-12-2026); registro desde la app no verificado |
 | AUTH-02 | Login lleva al menú correspondiente al rol guardado; sesión persiste y se puede cerrar. | APP-02 a APP-04 | Menú por rol aprobado; sesión persiste tras forzar cierre; error de login y vuelta al login no verificados |
 | UI-01 | Pantallas distintas de login/registro usan el encabezado, logo, franja, campos y tarjetas del estilo de autenticación. | UI-01 | Capturas guardadas; comparación con el canvas no verificada |
-| DB-01 | Un vendedor solo lee su perfil; no puede crear otro rol ni modificar/eliminar su perfil. Administrador puede consultar y actualizar perfiles. | FW-01 a FW-04 | Aprobado en emulador (08-12-2026); publicación no verificada |
+| DB-01 | Un vendedor solo lee su perfil; no puede crear otro rol ni modificar/eliminar su perfil. Administrador puede consultar y actualizar perfiles. | FW-01 a FW-04 | Aprobado en emulador (08-12-2026). Verificado en la consola de Firebase el 8-12-2026 (reglas por rol publicadas ese día a las 3:29 p.m., sin fecha de vencimiento). Sin captura en el repositorio. |
 | DB-02 | Vendedor y administrador leen productos; solo administrador crea, actualiza o elimina productos. | FW-05 | Aprobado en emulador; lectura vista en la app; escritura desde la app no verificada |
 | DB-03 | Vendedor consulta y crea cotizaciones propias; no puede consultar las de otros ni cambiar el `vendedorUid`. Administrador accede a todas y puede eliminarlas. | FW-06 a FW-09 | Aprobado en emulador; creación y consulta vistas en la app; aislamiento entre dos vendedores y eliminación no verificados en la app |
-| DB-04 | Sin autenticación no se leen perfiles, productos ni cotizaciones protegidos. | FW-10 | Aprobado en emulador (08-12-2026); publicación no verificada |
+| DB-04 | Sin autenticación no se leen perfiles, productos ni cotizaciones protegidos. | FW-10 | Aprobado en emulador (08-12-2026). Verificado en la consola de Firebase el 8-12-2026 (reglas por rol publicadas ese día a las 3:29 p.m., sin fecha de vencimiento). Sin captura en el repositorio. |
 | H3-DATA | CRUD de productos/cotizaciones, modelos y consultas dinámicas de Firestore. | APP-05 | Consultas, filtros y creación de cotizaciones aprobados; guardar, editar y eliminar no verificados |
 | H4-CAM | Captura de cámara y conservación persistente en el almacenamiento privado de la app, con la ruta en `fotoRuta` (no se guardan imágenes en Firestore). | APP-06 | Aprobado: la foto sigue visible tras forzar el cierre de la app |
 | H4-GEO | Permisos y estados de geolocalización (aceptado, denegado y ubicación desactivada). | APP-07 | Aprobado en los tres estados |
 | H4-REST | Consulta REST del tipo de cambio sin bloquear el hilo principal. | APP-08 | Aprobado en línea; sin conexión no verificado |
 | H4-INTENT | Apertura de URI HTTPS con `ACTION_VIEW`. | APP-09 | Aprobado |
-| H5-DEPLOY | Publicación de reglas de Firestore en AcerosWecorp antes de vencer el modo de prueba. | FIREBASE-01 | Informada por el equipo; no verificada en consola |
+| H5-DEPLOY | Publicación de reglas de Firestore en AcerosWecorp antes de vencer el modo de prueba. | FIREBASE-01 | Verificado en la consola de Firebase el 8-12-2026 (reglas por rol publicadas ese día a las 3:29 p.m., sin fecha de vencimiento). Sin captura en el repositorio. |
 | H5-STORAGE | Reglas de Firebase Storage por UID y rol, para fotos de usuario y acceso administrador. | FIREBASE-02 | No aplica: la app guarda las fotos en el dispositivo y no usa Firebase Storage |
 
 ## Casos manuales de aplicación
@@ -88,7 +88,7 @@ Al completar una ejecución, registrar fecha, versión/entorno, resultado por ca
 | B1 | Administrador: alternar Cotizaciones e Inventario. | No sale de las pantallas de administrador. | Aprobado 08-12-2026; `B1-1-cotizaciones.png`, `B1-4-inventario.png`, `B1-pila.txt` |
 | B2 | Editar un producto, escribir `12.500` en el precio y abrir Eliminar sin confirmar. | El precio no acepta puntos; aparece Eliminar; el producto no cambia. | Aprobado 08-12-2026; `B2-2-precio-sin-punto.png`, `B2-4-confirmacion-sin-confirmar.png`, `B2-5-producto-intacto.png` |
 | B3 | Buscar una cotización por folio `COT-`. | La lista muestra solo esa cotización. | Aprobado 08-12-2026; `B3-folio.png` |
-| B4 | Reportes: TOMAR Y GUARDAR FOTO y OBTENER UBICACIÓN. | Se muestran la foto guardada y las coordenadas. | Aprobado 08-12-2026; `B4-1-foto.png`, `B4-2-ubicacion.png` |
+| B4 | Reportes: TOMAR Y GUARDAR FOTO y OBTENER UBICACIÓN. | Se muestran la foto guardada y las coordenadas. | Aprobado 08-12-2026; `B4-1-foto.png`, `B4-2-ubicacion.png`. La foto de B4 la tomó el usuario en el teléfono. |
 
 ## Casos automatizados de reglas
 

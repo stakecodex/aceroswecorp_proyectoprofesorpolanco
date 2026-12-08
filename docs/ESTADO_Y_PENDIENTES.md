@@ -32,16 +32,16 @@ Las fotos se guardan en el almacenamiento privado de la aplicación (`files/foto
 
 - `npm run test:rules`: **10/10** aprobadas ([salida](./evidencia/test-reglas.txt)).
 - `:app:assembleDebug` correcto; 7 pruebas unitarias aprobadas; `:app:lintDebug` con 0 errores y 243 advertencias.
-- Pruebas manuales en un Samsung SM-S908E con Android 16: **A1 a A7** (vendedor) y **B1 a B4** (administrador) aprobadas.
+- Pruebas manuales en un Samsung SM-S908E con Android 16: **A1 a A7** (vendedor) y **B1 a B4** (administrador) aprobadas. La foto de B4 la tomó el usuario en el teléfono.
 - Tipo de cambio en línea, acción "Más tarde" del diálogo y apertura del enlace HTTPS: aprobadas.
 - APK de depuración: `app/build/outputs/apk/debug/app-debug.apk`.
 - `app/google-services.json` y `local.properties` son configuraciones locales ignoradas por Git.
 
 ## Pendiente
 
-### 1. Confirmar las reglas de Firestore en la consola
+### 1. Reglas de Firestore: sin pendientes
 
-El equipo informa que las reglas están publicadas en el proyecto `aceroswecorp`, pero **no se verificó**. Revisar Firestore > Reglas y guardar una captura **antes del 10-12-2026**, fecha en que vence el modo de prueba indicado en el requerimiento original.
+Verificado en la consola de Firebase el 8-12-2026 (reglas por rol publicadas ese día a las 3:29 p.m., sin fecha de vencimiento). Sin captura en el repositorio.
 
 ### 2. Casos no verificados
 
