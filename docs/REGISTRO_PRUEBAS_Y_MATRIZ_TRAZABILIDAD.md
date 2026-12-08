@@ -75,7 +75,7 @@ Al completar una ejecución, registrar fecha, versión/entorno, resultado por ca
 
 ## Casos automatizados de reglas
 
-Los casos `FW-01` a `FW-10` se encuentran en `tests/firestore.rules.test.cjs`. Los casos `ST-01` a `ST-03` se encuentran en `tests/storage.rules.test.cjs`. Ambos grupos verifican accesos permitidos y denegados usando emuladores locales; no publican reglas en el proyecto real.
+Los casos `FW-01` a `FW-10` se encuentran en `tests/firestore.rules.test.cjs`. Los casos `ST-01` a `ST-04` se encuentran en `tests/storage.rules.test.cjs`. Ambos grupos verifican accesos permitidos y denegados usando emuladores locales; no publican reglas en el proyecto real.
 
 | ID | Permitido | Denegado |
 | --- | --- | --- |
