@@ -307,9 +307,13 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
     private lateinit var totalText: TextView
     private lateinit var finalTotalText: TextView
     private var saving = false
+    private val adjuntos = AdjuntosCotizacion(this)
+    private var productoPorRestaurar: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        adjuntos.conectar(savedInstanceState)
+        productoPorRestaurar = savedInstanceState?.getString(ESTADO_PRODUCTO)
         productSpinner = findViewById(R.id.spinner_quote_products)
         quantityInput = findViewById(R.id.input_quote_quantity)
         totalText = findViewById(R.id.quote_product_total)
@@ -341,6 +345,7 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
             onResult = { items ->
                 productsAdapter.clear()
                 productsAdapter.addAll(items)
+                restaurarProducto(items)
                 findViewById<Button>(R.id.button_save_quote).isEnabled = items.isNotEmpty()
                 if (items.isEmpty()) {
                     totalText.text = "Agrega productos al inventario antes de cotizar."
@@ -359,9 +364,26 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        adjuntos.guardarEstado(outState)
+        val seleccionado = productSpinner.selectedItem as? Producto
+        outState.putString(ESTADO_PRODUCTO, productoPorRestaurar ?: seleccionado?.id)
+    }
+
     override fun onDestroy() {
         productsListener?.remove()
+        adjuntos.detener()
         super.onDestroy()
+    }
+
+    private fun restaurarProducto(items: List<Producto>) {
+        val id = productoPorRestaurar ?: return
+        val posicion = items.indexOfFirst { it.id == id }
+        if (posicion >= 0) {
+            productSpinner.setSelection(posicion)
+            productoPorRestaurar = null
+        }
     }
 
     private fun actualizarTotal() {
@@ -408,9 +430,13 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
             notas = findViewById<EditText>(R.id.input_quote_notes).text.toString().trim(),
             subtotal = subtotal,
             iva = 0.19,
-            total = subtotal * 1.19
+            total = subtotal * 1.19,
+            fotoRuta = adjuntos.fotoRuta,
+            latitud = adjuntos.latitud,
+            longitud = adjuntos.longitud
         )
         saving = true
+        adjuntos.habilitar(false)
         findViewById<Button>(R.id.button_save_quote).isEnabled = false
         repositorio.crearCotizacion(cotizacion)
             .addOnSuccessListener {
@@ -420,8 +446,13 @@ class NuevaCotizacionActivity : PantallaNavegableActivity() {
             .addOnFailureListener { error ->
                 saving = false
                 findViewById<Button>(R.id.button_save_quote).isEnabled = true
+                adjuntos.habilitar(true)
                 mostrarError("No se pudo guardar la cotización.", error)
             }
+    }
+
+    private companion object {
+        const val ESTADO_PRODUCTO = "producto_seleccionado"
     }
 }
 

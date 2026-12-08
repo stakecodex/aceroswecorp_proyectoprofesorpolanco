@@ -34,12 +34,5 @@ internal fun cargarFotoLocal(context: Context, ruta: String): Bitmap? {
     return if (archivo.isFile) BitmapFactory.decodeFile(archivo.path) else null
 }
 
-internal fun eliminarFotoLocal(context: Context, ruta: String) {
-    val archivo = archivoDeFoto(context, ruta)
-    if (archivo.isFile && !archivo.delete()) {
-        Log.w("AcerosWeCorp", "No se pudo eliminar la fotografía descartada.")
-    }
-}
-
 private fun archivoDeFoto(context: Context, ruta: String): File =
     File(File(context.filesDir, CARPETA_FOTOS), File(ruta).name)

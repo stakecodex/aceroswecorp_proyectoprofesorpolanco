@@ -1,16 +1,10 @@
 package com.example.aceroswecorp
 
-import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Bitmap
-import android.location.Location
-import android.location.LocationListener
-import android.location.LocationManager
 import android.net.Uri
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.View
 import android.widget.Button
 import android.widget.ImageView
@@ -20,7 +14,6 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.ListenerRegistration
 import org.json.JSONException
@@ -50,20 +43,17 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
         }
     }
 
-    private val locationPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { permissions ->
-        if (permissions.values.any { it }) {
-            obtenerUbicacion()
-        } else {
-            mostrarResultadoUbicacion("Permiso de ubicación denegado.")
-        }
-    }
-
     private val networkExecutor = Executors.newSingleThreadExecutor()
-    private val mainHandler = Handler(Looper.getMainLooper())
-    private var locationListener: LocationListener? = null
-    private var locationTimeout: Runnable? = null
+    private val ubicacion = UbicacionDispositivo(
+        this,
+        onBuscando = {
+            findViewById<TextView>(R.id.location_result).text = "Buscando ubicación actual..."
+        },
+        onUbicacion = { location ->
+            mostrarResultadoUbicacion(formatearCoordenadas(location.latitude, location.longitude))
+        },
+        onFallo = ::mostrarResultadoUbicacion
+    )
     private val repositorio by lazy { RepositorioDatos() }
     private var quotesListener: ListenerRegistration? = null
 
@@ -82,7 +72,7 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
             abrirCamara()
         }
         findViewById<Button>(R.id.button_get_location).setOnClickListener {
-            solicitarUbicacion()
+            ubicacion.solicitar()
         }
         findViewById<Button>(R.id.button_get_exchange_rate).setOnClickListener {
             consultarTipoCambio()
@@ -98,7 +88,7 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
 
     override fun onDestroy() {
         quotesListener?.remove()
-        detenerSolicitudUbicacion()
+        ubicacion.detener()
         networkExecutor.shutdownNow()
         super.onDestroy()
     }
@@ -169,106 +159,9 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
         Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show()
     }
 
-    private fun solicitarUbicacion() {
-        val fine = ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        val coarse = ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.ACCESS_COARSE_LOCATION
-        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        if (fine || coarse) {
-            obtenerUbicacion()
-        } else {
-            locationPermissionLauncher.launch(
-                arrayOf(
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-                )
-            )
-        }
-    }
-
-    private fun obtenerUbicacion() {
-        val locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
-        val hasFinePermission = ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        val providers = if (hasFinePermission) {
-            listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
-        } else {
-            listOf(LocationManager.NETWORK_PROVIDER)
-        }
-        val provider = providers.firstOrNull { locationManager.isProviderEnabled(it) }
-        if (provider == null) {
-            mostrarResultadoUbicacion("Activa la ubicación del dispositivo e inténtalo nuevamente.")
-            return
-        }
-
-        try {
-            val lastLocation = locationManager.getLastKnownLocation(provider)
-            if (lastLocation != null &&
-                System.currentTimeMillis() - lastLocation.time <= MAX_LOCATION_AGE_MILLIS
-            ) {
-                mostrarUbicacion(lastLocation)
-                return
-            }
-            mostrarResultadoUbicacion("Buscando ubicación actual...")
-            val listener = LocationListener { location ->
-                detenerSolicitudUbicacion()
-                mostrarUbicacion(location)
-            }
-            locationListener = listener
-            locationManager.requestLocationUpdates(provider, 0L, 0f, listener, Looper.getMainLooper())
-            val timeout = Runnable {
-                detenerSolicitudUbicacion()
-                mostrarResultadoUbicacion("No se encontró una ubicación reciente. Inténtalo al aire libre.")
-            }
-            locationTimeout = timeout
-            mainHandler.postDelayed(timeout, LOCATION_TIMEOUT_MILLIS)
-        } catch (error: SecurityException) {
-            mostrarResultadoUbicacion("No hay permiso para consultar la ubicación.")
-        } catch (error: IllegalArgumentException) {
-            mostrarResultadoUbicacion("El proveedor de ubicación dejó de estar disponible.")
-        }
-    }
-
-    private fun mostrarUbicacion(location: Location) {
-        mostrarResultadoUbicacion(
-            "Latitud: ${"%.5f".format(location.latitude)} · Longitud: ${"%.5f".format(location.longitude)}"
-        )
-    }
-
     private fun mostrarResultadoUbicacion(message: String) {
         findViewById<TextView>(R.id.location_result).text = message
-        if (message != "Buscando ubicación actual...") {
-            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    private fun detenerSolicitudUbicacion() {
-        locationTimeout?.let(mainHandler::removeCallbacks)
-        locationTimeout = null
-        val listener = locationListener ?: return
-        val locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
-        val hasPermission = ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.ACCESS_COARSE_LOCATION
-        ) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
-            ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.ACCESS_FINE_LOCATION
-            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        if (hasPermission) {
-            try {
-                locationManager.removeUpdates(listener)
-            } catch (error: SecurityException) {
-                mostrarResultadoUbicacion("El permiso de ubicación fue revocado.")
-            }
-        }
-        locationListener = null
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
 
     private fun consultarTipoCambio() {
@@ -341,7 +234,5 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
         const val MAXIMO_DOCUMENTOS = 4
         const val EXCHANGE_RATE_URL = "https://open.er-api.com/v6/latest/USD"
         const val NETWORK_TIMEOUT_MILLIS = 10_000
-        const val LOCATION_TIMEOUT_MILLIS = 15_000L
-        const val MAX_LOCATION_AGE_MILLIS = 5 * 60 * 1000L
     }
 }

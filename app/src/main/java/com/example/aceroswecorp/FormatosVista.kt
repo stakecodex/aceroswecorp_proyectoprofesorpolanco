@@ -41,6 +41,9 @@ internal fun etiquetaDeStock(stock: Double): EstiloEtiqueta = when {
 internal fun formatearCantidad(valor: Double): String =
     NumberFormat.getNumberInstance(Locale.forLanguageTag("es-CL")).format(valor)
 
+internal fun formatearCoordenadas(latitud: Double, longitud: Double): String =
+    "Latitud: ${"%.5f".format(latitud)} · Longitud: ${"%.5f".format(longitud)}"
+
 internal fun formatearFecha(fecha: Date): String =
     SimpleDateFormat("dd-MM-yyyy", Locale.forLanguageTag("es-CL")).format(fecha)
 

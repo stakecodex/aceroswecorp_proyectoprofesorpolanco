@@ -96,6 +96,65 @@
                 android:textColor="#FFFFFF"
                 android:textColorHint="#6F7C89"
                 android:textSize="14sp" />
+
+            <TextView
+                style="@style/EtiquetaCampo"
+                android:layout_marginTop="14dp"
+                android:text="FOTO Y UBICACIÓN (OPCIONAL)" />
+
+            <Button
+                android:id="@+id/button_attach_photo"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="6dp"
+                android:fontFamily="sans-serif-condensed"
+                android:letterSpacing="0.08"
+                android:text="ADJUNTAR FOTO"
+                android:textColor="#F0821E"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:backgroundTint="#1A222B"
+                app:cornerRadius="6dp"
+                app:strokeColor="#333F4B"
+                app:strokeWidth="1dp" />
+
+            <ImageView
+                android:id="@+id/quote_photo_preview"
+                android:layout_width="match_parent"
+                android:layout_height="160dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_tarjeta_chica"
+                android:contentDescription="Foto adjunta a la cotización"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/button_register_location"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="8dp"
+                android:fontFamily="sans-serif-condensed"
+                android:letterSpacing="0.08"
+                android:text="REGISTRAR UBICACIÓN"
+                android:textColor="#F0821E"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:backgroundTint="#1A222B"
+                app:cornerRadius="6dp"
+                app:strokeColor="#333F4B"
+                app:strokeWidth="1dp" />
+
+            <TextView
+                android:id="@+id/quote_location_result"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_tarjeta_chica"
+                android:padding="13dp"
+                android:text="Sin ubicación registrada"
+                android:textColor="#8C98A4"
+                android:textSize="12sp" />
         </LinearLayout>
     </ScrollView>
 
