@@ -93,7 +93,7 @@
                 android:layout_marginTop="9dp"
                 android:background="@drawable/bg_tarjeta_chica"
                 android:padding="13dp"
-                android:text="Sin cotizaciones aún"
+                android:text="Aún no hay cotizaciones."
                 android:textColor="#8C98A4"
                 android:textSize="13sp" />
 

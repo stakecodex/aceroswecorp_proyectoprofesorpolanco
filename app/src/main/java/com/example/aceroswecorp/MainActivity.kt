@@ -40,7 +40,7 @@ class MainActivity : AppCompatActivity() {
             if (correo.isEmpty() || contrasena.isEmpty()) {
                 mostrarError("Ingresa tu correo y tu contraseña.")
             } else if (!Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
-                mostrarError("El correo no tiene un formato válido.")
+                mostrarError("Ingresa un correo válido.")
             } else {
                 auth.signInWithEmailAndPassword(correo, contrasena)
                     .addOnSuccessListener {

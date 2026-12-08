@@ -126,7 +126,7 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
     private fun mostrarDocumentos() {
         val visibles = cotizaciones.filter { it.coincideCon(busqueda) }.take(MAXIMO_DOCUMENTOS)
         findViewById<TextView>(R.id.sales_documents_empty).apply {
-            text = if (cotizaciones.isEmpty()) "Sin cotizaciones aún" else "No hay resultados."
+            text = if (cotizaciones.isEmpty()) "Aún no hay cotizaciones." else "No hay resultados."
             visibility = if (visibles.isEmpty()) View.VISIBLE else View.GONE
         }
         val lista = findViewById<LinearLayout>(R.id.sales_documents_list)
@@ -158,7 +158,7 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
         }
         val ruta = guardarFotoLocal(this, uid, bitmap)
         val mensaje = if (ruta == null) {
-            "No se pudo guardar la fotografía."
+            "No se pudo guardar la foto."
         } else {
             "Foto guardada en este dispositivo."
         }
@@ -219,7 +219,7 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
 
     private fun mostrarDialogoAcciones() {
         AlertDialog.Builder(this)
-            .setTitle("Acción de prueba")
+            .setTitle("Confirmar acción")
             .setMessage("Elige una acción para continuar.")
             .setPositiveButton("Confirmar") { _, _ ->
                 Toast.makeText(this, "Acción confirmada.", Toast.LENGTH_SHORT).show()

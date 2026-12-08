@@ -87,7 +87,7 @@ abstract class PantallaNavegableActivity : AppCompatActivity() {
         findViewById<View?>(R.id.nav_usuarios)?.setOnClickListener {
             Toast.makeText(
                 this,
-                "La gestión de usuarios se habilitará en otro hito.",
+                "La gestión de usuarios estará disponible próximamente.",
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -151,7 +151,7 @@ abstract class PantallaNavegableActivity : AppCompatActivity() {
     protected fun avisarClientesPendiente() {
         Toast.makeText(
             this,
-            "La gestión de clientes se habilitará en otro hito.",
+            "La gestión de clientes estará disponible próximamente.",
             Toast.LENGTH_SHORT
         ).show()
     }
@@ -247,7 +247,7 @@ class MenuAdministradorActivity : PantallaNavegableActivity() {
         findViewById<View>(R.id.admin_users).setOnClickListener {
             Toast.makeText(
                 this,
-                "La gestión de usuarios se habilitará en otro hito.",
+                "La gestión de usuarios estará disponible próximamente.",
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -742,10 +742,11 @@ class HistorialCotizacionesActivity : PantallaNavegableActivity() {
 
     private fun cambiarEstado(cotizacion: Cotizacion) {
         val estados = arrayOf("pendiente", "aprobada", "rechazada")
+        val nombres = estados.map { it.replaceFirstChar(Char::uppercase) }.toTypedArray()
         val selected = estados.indexOf(cotizacion.estado).coerceAtLeast(0)
         AlertDialog.Builder(this)
             .setTitle("Estado de la cotización")
-            .setSingleChoiceItems(estados, selected, null)
+            .setSingleChoiceItems(nombres, selected, null)
             .setPositiveButton("Guardar") { dialog, _ ->
                 val choice = (dialog as AlertDialog).listView.checkedItemPosition
                 val nuevoEstado = estados.getOrElse(choice) { estados[0] }

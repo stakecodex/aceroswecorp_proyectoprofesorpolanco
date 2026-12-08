@@ -51,7 +51,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="180dp"
                 android:background="@drawable/bg_tarjeta_chica"
-                android:contentDescription="Fotografía capturada"
+                android:contentDescription="Foto capturada"
                 android:padding="6dp"
                 android:scaleType="fitCenter"
                 android:visibility="gone" />

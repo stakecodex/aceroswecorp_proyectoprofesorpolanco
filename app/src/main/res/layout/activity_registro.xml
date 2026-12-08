@@ -110,7 +110,7 @@
                 android:layout_height="48dp"
                 android:layout_marginTop="7dp"
                 android:background="@drawable/bg_campo"
-                android:hint="Ej: Christofer Opazo"
+                android:hint="Nombre y apellido"
                 android:inputType="textPersonName|textCapWords"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
