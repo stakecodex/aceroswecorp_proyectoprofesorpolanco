@@ -12,6 +12,7 @@ import android.view.LayoutInflater
 import android.widget.Button
 import android.widget.ArrayAdapter
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.Spinner
@@ -618,15 +619,13 @@ class MisCotizacionesActivity : PantallaNavegableActivity() {
     }
 
     private fun mostrarEdicionNotas(cotizacion: Cotizacion) {
-        val input = EditText(this).apply {
-            setText(cotizacion.notas)
-            hint = "Notas de la cotización"
-            minLines = 3
-            gravity = android.view.Gravity.TOP
-        }
+        val detalle = layoutInflater.inflate(R.layout.dialog_detalle_cotizacion, null)
+        val input = detalle.findViewById<EditText>(R.id.input_detail_notes)
+        input.setText(cotizacion.notas)
+        mostrarAdjuntos(detalle, cotizacion)
         AlertDialog.Builder(this)
-            .setTitle("Editar notas")
-            .setView(input)
+            .setTitle("Detalle de la cotización")
+            .setView(detalle)
             .setPositiveButton("Guardar") { _, _ ->
                 repositorio.actualizarCotizacion(
                     cotizacion.id,
@@ -639,6 +638,26 @@ class MisCotizacionesActivity : PantallaNavegableActivity() {
             }
             .setNegativeButton("Cancelar", null)
             .show()
+    }
+
+    private fun mostrarAdjuntos(detalle: View, cotizacion: Cotizacion) {
+        cotizacion.fotoRuta?.let { ruta ->
+            val foto = cargarFotoLocal(this, ruta)
+            if (foto == null) {
+                detalle.findViewById<View>(R.id.detail_photo_missing).visibility = View.VISIBLE
+            } else {
+                detalle.findViewById<ImageView>(R.id.detail_photo).apply {
+                    setImageBitmap(foto)
+                    visibility = View.VISIBLE
+                }
+            }
+        }
+        val latitud = cotizacion.latitud ?: return
+        val longitud = cotizacion.longitud ?: return
+        detalle.findViewById<TextView>(R.id.detail_location).apply {
+            text = formatearCoordenadas(latitud, longitud)
+            visibility = View.VISIBLE
+        }
     }
 }
 
