@@ -519,7 +519,7 @@ class ConsultaInventarioActivity : PantallaNavegableActivity() {
                 val current = categorySpinner.selectedItem?.toString()
                 categorySpinner.adapter = ArrayAdapter(
                     this,
-                    android.R.layout.simple_spinner_item,
+                    R.layout.item_spinner_seleccionado,
                     categories
                 ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
                 val index = categories.indexOf(current).takeIf { it >= 0 } ?: 0
