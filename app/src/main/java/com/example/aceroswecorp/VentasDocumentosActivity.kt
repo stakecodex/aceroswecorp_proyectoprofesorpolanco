@@ -13,6 +13,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -22,17 +23,13 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.ListenerRegistration
-import com.google.firebase.storage.FirebaseStorage
-import com.google.firebase.storage.StorageMetadata
 import org.json.JSONException
 import org.json.JSONObject
-import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.YearMonth
 import java.time.ZoneId
-import java.util.UUID
 import java.util.concurrent.Executors
 
 class VentasDocumentosActivity : PantallaNavegableActivity() {
@@ -43,9 +40,13 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
         ActivityResultContracts.TakePicturePreview()
     ) { bitmap ->
         if (bitmap == null) {
-            Toast.makeText(this, "No se tomó ninguna foto.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                this,
+                "No se tomó ninguna foto. Revisa el permiso de la cámara si no pudiste abrirla.",
+                Toast.LENGTH_LONG
+            ).show()
         } else {
-            subirFoto(bitmap)
+            guardarFoto(bitmap)
         }
     }
 
@@ -78,7 +79,7 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         findViewById<Button>(R.id.button_capture_photo).setOnClickListener {
-            cameraLauncher.launch(null)
+            abrirCamara()
         }
         findViewById<Button>(R.id.button_get_location).setOnClickListener {
             solicitarUbicacion()
@@ -137,38 +138,35 @@ class VentasDocumentosActivity : PantallaNavegableActivity() {
         }
     }
 
-    private fun subirFoto(bitmap: Bitmap) {
+    private fun abrirCamara() {
+        try {
+            cameraLauncher.launch(null)
+        } catch (error: ActivityNotFoundException) {
+            mostrarError("No hay una cámara disponible en este dispositivo.", error)
+        } catch (error: SecurityException) {
+            mostrarError("No hay permiso para usar la cámara.", error)
+        }
+    }
+
+    private fun guardarFoto(bitmap: Bitmap) {
         val uid = FirebaseAuth.getInstance().currentUser?.uid
         if (uid == null) {
             mostrarError("Inicia sesión antes de guardar una foto.")
             return
         }
-        val bytes = ByteArrayOutputStream().use { output ->
-            if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 85, output)) {
-                mostrarError("No se pudo preparar la fotografía.")
-                return
-            }
-            output.toByteArray()
+        val ruta = guardarFotoLocal(this, uid, bitmap)
+        val mensaje = if (ruta == null) {
+            "No se pudo guardar la fotografía."
+        } else {
+            "Foto guardada en este dispositivo."
         }
-        val path = "usuarios/$uid/fotos/${UUID.randomUUID()}.jpg"
-        val metadata = StorageMetadata.Builder()
-            .setContentType("image/jpeg")
-            .build()
-        try {
-            FirebaseStorage.getInstance().reference.child(path).putBytes(bytes, metadata)
-                .addOnSuccessListener {
-                    if (!isFinishing && !isDestroyed) {
-                        findViewById<TextView>(R.id.camera_upload_result).text =
-                            "Foto guardada en Firebase Storage."
-                        Toast.makeText(this, "Foto guardada.", Toast.LENGTH_SHORT).show()
-                    }
-                }
-                .addOnFailureListener { error ->
-                    mostrarError("No se pudo subir la foto a Firebase Storage.", error)
-                }
-        } catch (error: IllegalStateException) {
-            mostrarError("Configura Firebase Storage en el proyecto antes de subir fotos.", error)
+        findViewById<TextView>(R.id.camera_upload_result).text = mensaje
+        findViewById<ImageView>(R.id.camera_photo_preview).apply {
+            val guardada = ruta?.let { cargarFotoLocal(this@VentasDocumentosActivity, it) }
+            setImageBitmap(guardada)
+            visibility = if (guardada == null) View.GONE else View.VISIBLE
         }
+        Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show()
     }
 
     private fun solicitarUbicacion() {

@@ -46,6 +46,16 @@
                 android:textColor="#8C98A4"
                 android:textSize="11sp" />
 
+            <ImageView
+                android:id="@+id/camera_photo_preview"
+                android:layout_width="match_parent"
+                android:layout_height="180dp"
+                android:background="@drawable/bg_tarjeta_chica"
+                android:contentDescription="Fotografía capturada"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:visibility="gone" />
+
             <Button
                 android:id="@+id/button_get_location"
                 android:layout_width="match_parent"
