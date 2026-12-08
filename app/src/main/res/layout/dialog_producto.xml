@@ -75,8 +75,8 @@
             android:layout_height="48dp"
             android:layout_marginTop="8dp"
             android:background="@drawable/bg_campo"
-            android:hint="Precio unitario"
-            android:inputType="numberDecimal"
+            android:hint="Precio unitario (sin puntos)"
+            android:inputType="number"
             android:padding="12dp"
             android:textColor="#FFFFFF"
             android:textColorHint="#6F7C89" />

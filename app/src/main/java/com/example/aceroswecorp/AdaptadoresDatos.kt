@@ -61,7 +61,7 @@ class CotizacionAdapter(context: Context) : BaseAdapter() {
         val cotizacion = getItem(position)
         val folio = cotizacion.id.takeLast(6).uppercase()
         val descripcion = cotizacion.items.joinToString { item ->
-            "${item.productoNombre} · ${item.cantidad} ${item.codigoProducto}"
+            "${item.productoNombre} (${item.codigoProducto}) × ${formatearCantidad(item.cantidad)}"
         }.ifBlank { "Sin productos" }
         view.findViewById<TextView>(R.id.quote_title).text = "COT-$folio"
         view.findViewById<TextView>(R.id.quote_status).apply {

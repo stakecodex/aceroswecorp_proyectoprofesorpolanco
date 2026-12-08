@@ -26,6 +26,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.updateLayoutParams
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.ListenerRegistration
+import kotlin.math.roundToLong
 
 internal fun AppCompatActivity.applySystemBarInsets() {
     WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -504,7 +505,7 @@ class ConsultaInventarioActivity : PantallaNavegableActivity() {
             AlertDialog.Builder(this)
                 .setTitle(producto.nombre)
                 .setMessage(
-                    "${producto.codigo}\n${producto.stock} ${producto.unidad} disponibles\n" +
+                    "${producto.codigo}\n${formatearCantidad(producto.stock)} ${producto.unidad} disponibles\n" +
                         formatearMoneda(producto.precio)
                 )
                 .setPositiveButton("Cerrar", null)
@@ -824,6 +825,8 @@ class HistorialInventarioActivity : PantallaNavegableActivity() {
 
     private fun filtrarProductos(texto: String) {
         val term = texto.trim().lowercase()
+        findViewById<TextView>(R.id.admin_inventory_empty).text =
+            if (productos.isEmpty()) "El inventario aún no tiene productos." else "No hay resultados."
         adapter.actualizar(productos.filter {
             term.isBlank() || it.nombre.lowercase().contains(term) || it.codigo.lowercase().contains(term)
         })
@@ -842,8 +845,8 @@ class HistorialInventarioActivity : PantallaNavegableActivity() {
             code.setText(existing.codigo)
             category.setText(existing.categoria)
             unit.setText(existing.unidad)
-            stock.setText(existing.stock.toString())
-            price.setText(existing.precio.toString())
+            stock.setText(existing.stock.toBigDecimal().stripTrailingZeros().toPlainString())
+            price.setText(existing.precio.roundToLong().toString())
         } else {
             unit.setText("pieza")
         }
@@ -853,6 +856,11 @@ class HistorialInventarioActivity : PantallaNavegableActivity() {
             .setPositiveButton("Guardar", null)
             .setNegativeButton("Cancelar", null)
             .create()
+        if (existing != null) {
+            dialog.setButton(AlertDialog.BUTTON_NEUTRAL, "Eliminar") { _, _ ->
+                confirmarEliminarProducto(existing)
+            }
+        }
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 if (!dialog.isShowing) return@setOnClickListener
