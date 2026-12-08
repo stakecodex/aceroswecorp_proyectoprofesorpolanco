@@ -117,7 +117,11 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     auth.sendPasswordResetEmail(correo)
                         .addOnSuccessListener {
-                            Toast.makeText(this, "Revisa tu correo para cambiar la contraseña.", Toast.LENGTH_LONG).show()
+                            Toast.makeText(
+                                this,
+                                "Revisa tu correo para cambiar la contraseña.",
+                                Toast.LENGTH_LONG
+                            ).show()
                         }
                         .addOnFailureListener {
                             mostrarError("No se pudo enviar el correo de recuperación.")
@@ -141,9 +145,11 @@ class MainActivity : AppCompatActivity() {
         ojo.setOnClickListener {
             visible = !visible
             val posicion = campo.selectionEnd
-            campo.transformationMethod =
-                if (visible) HideReturnsTransformationMethod.getInstance()
-                else PasswordTransformationMethod.getInstance()
+            campo.transformationMethod = if (visible) {
+                HideReturnsTransformationMethod.getInstance()
+            } else {
+                PasswordTransformationMethod.getInstance()
+            }
             campo.setSelection(posicion)
             ojo.text = if (visible) "OCULTAR" else "VER"
             ojo.contentDescription = if (visible) "Ocultar contraseña" else "Mostrar contraseña"
