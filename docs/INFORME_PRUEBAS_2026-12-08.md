@@ -1,12 +1,13 @@
 # Informe de pruebas, revisión de evidencia y estado de pendientes
 
-**Fecha:** 08-12-2026
+**Fecha del informe original:** 08-12-2026
+**Última actualización:** 09-12-2026
 **Rama nueva:** `revision-splash-y-pendientes-bryan`
 **Versión observada en esta revisión:** hash del APK no verificado
 **Commit del splash:** `8814582`
 **Dispositivo de la prueba manual:** Samsung SM-S741B
 
-> El informe previo identifica `65e4b37` como la versión probada anteriormente. En esta revisión no se pudo confirmar el hash del APK que está corriendo. La app se observó desde la rama `revision-splash-y-pendientes-bryan`; el commit de código era `91d8c2d` y `31af17b` actualizó solo este informe. No atribuir las observaciones actuales a `65e4b37` hasta verificar la instalación. El splash del commit `8814582` aún no se ha probado visualmente en un dispositivo.
+> El informe previo identifica `65e4b37` como la versión probada anteriormente. En esta revisión no se pudo confirmar el hash del APK que está corriendo. La app se observó desde la rama `revision-splash-y-pendientes-bryan`; el código de la app seguía en `91d8c2d` y los commits posteriores solo actualizaron documentación. No atribuir las observaciones actuales a `65e4b37` hasta verificar la instalación. El splash del commit `8814582` aún no se ha probado visualmente en un dispositivo.
 
 ## Trabajo realizado y resultados
 
@@ -21,7 +22,7 @@
 
 ## Pendientes para Bryan y para el cierre
 
-- **Entre dispositivos:** se creó `COT-YCIKPX` (`qaed0812`) en el SM-S741B con una foto, que se ve en el teléfono de origen aunque quedó oscura. Falta que Bryan abra ese folio en su dispositivo y confirme **“Foto no disponible en este dispositivo”**. Debe usar la misma cuenta vendedora QA: una cuenta vendedora nueva no verá la cotización por el aislamiento de acceso. Las coordenadas mostradas no se solicitaron en esta ejecución y no se consideran verificadas. No marcar el caso aprobado hasta completar la revisión de Bryan.
+- **Entre dispositivos:** se creó `COT-YCIKPX` (`qaed0812`) en el SM-S741B con una foto, que se ve en el teléfono de origen aunque quedó oscura. Falta que Bryan abra ese folio en su dispositivo y confirme **“Foto no disponible en este dispositivo”**; pedirle una captura de ese resultado para guardarla en `docs/evidencia/` (todavía no existe). Debe usar la misma cuenta vendedora QA: una cuenta vendedora nueva no verá la cotización por el aislamiento de acceso. Las coordenadas mostradas no se solicitaron en esta ejecución y no se consideran verificadas. No marcar el caso aprobado hasta completar la revisión de Bryan.
 - **Total dinámico en `65e4b37`:** el recálculo se observó en la app abierta, pero el APK no quedó identificado como `65e4b37` y no se guardó captura de esa prueba. Repetir en la versión acordada si se necesita evidencia atribuible a ese commit.
 - **Captura de login:** tomar y guardar en `docs/evidencia/` una captura limpia de la pantalla de login, sin credenciales visibles. La captura observada en esta sesión no se guardó como archivo de evidencia.
 - **Evidencia A4:** [`A4-persistencia.png`](./evidencia/A4-persistencia.png) muestra el menú, no el detalle de la cotización con su foto después de reabrir la app. Hay que repetir ese caso y guardar una captura que demuestre el criterio; no considerar la captura actual como evidencia suficiente.
@@ -33,4 +34,4 @@
 
 ## Alcance y estado de archivos
 
-Se actualizó este informe con las observaciones de esta revisión. El registro, la matriz y la carpeta de evidencias no se editaron. Los cambios de icono del launcher y los archivos `.idea` quedaron fuera de los commits de esta rama. No se cambiaron permisos o ajustes del teléfono, no se guardaron coordenadas exactas en este informe y no se guardó una cotización nueva.
+Se actualizaron este informe y el registro; la carpeta de evidencias no se modificó y no se guardaron capturas nuevas. Se creó `COT-YCIKPX` con una foto local en el SM-S741B y la cotización quedó registrada en Firebase. Las coordenadas mostradas no se solicitaron en esta ejecución y no se consideran verificadas. No se modificó el código de la app. Los cambios de icono del launcher y los archivos `.idea` quedaron fuera de los commits de esta rama.
