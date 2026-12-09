@@ -21,7 +21,7 @@
 
 ## Pendientes para Bryan y para el cierre
 
-- **Entre dispositivos:** falta que Bryan indique una cotización suya que tenga foto y sea visible para la cuenta vendedora; abrirla en el SM-S741B y comprobar que aparezca **“Foto no disponible en este dispositivo”**.
+- **Entre dispositivos:** se añadió el caso A8 como simulación estática basada en el almacenamiento local de fotos y el manejo del detalle. No se ejecutó en dos dispositivos ni cuenta como aprobación. La prueba real sigue pendiente: usar una cotización QA con foto accesible desde ambos dispositivos y comprobar **“Foto no disponible en este dispositivo”**.
 - **Total dinámico en `65e4b37`:** el recálculo se observó en la app abierta, pero el APK no quedó identificado como `65e4b37` y no se guardó captura de esa prueba. Repetir en la versión acordada si se necesita evidencia atribuible a ese commit.
 - **Captura de login:** tomar y guardar en `docs/evidencia/` una captura limpia de la pantalla de login, sin credenciales visibles. La captura observada en esta sesión no se guardó como archivo de evidencia.
 - **Cotización de Bryan con foto:** pedirle el folio/nombre exacto de una cotización que sí tenga foto y confirmar que sea visible para la cuenta vendedora. `Cliente Ficticio QA` está sin foto y no sirve para este caso.
