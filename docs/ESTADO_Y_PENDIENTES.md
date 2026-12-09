@@ -1,7 +1,7 @@
 # Estado del proyecto y pendientes de entrega
 
 **Revisión:** 08-12-2026  
-**Rama:** `hito-foto-ubicacion` (sin push ni fusión a `main`)  
+**Rama:** `main` (incluye `hito-foto-ubicacion`, fusionada y subida a GitHub)  
 **Versión probada:** commit `3aa8d2e`  
 **Entrega:** 09-12-2026
 
@@ -73,6 +73,5 @@ Quedaron cuatro cotizaciones de prueba en Firestore (`COT-PSXRD8`, `COT-ZVBELB`,
 
 ### 5. Cerrar la entrega
 
-- Revisar y fusionar la rama en `main`.
 - Generar el paquete de entrega (APK y ZIP del código sin configuraciones locales).
 - Preparar y registrar la demostración final.
