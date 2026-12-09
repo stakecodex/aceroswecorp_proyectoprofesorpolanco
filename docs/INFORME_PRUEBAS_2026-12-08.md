@@ -6,7 +6,7 @@
 **Commit del splash:** `8814582`
 **Dispositivo de la prueba manual:** Samsung SM-S741B
 
-> El informe previo identifica `65e4b37` como la versión probada anteriormente. En esta revisión no se pudo confirmar el hash del APK que está corriendo. El workspace está en `revision-splash-y-pendientes-bryan`, con `91d8c2d` como último commit; no atribuir las observaciones actuales a `65e4b37` hasta verificar la instalación. El splash del commit `8814582` aún no se ha probado visualmente en un dispositivo.
+> El informe previo identifica `65e4b37` como la versión probada anteriormente. En esta revisión no se pudo confirmar el hash del APK que está corriendo. La app se observó desde la rama `revision-splash-y-pendientes-bryan`; el commit de código era `91d8c2d` y `31af17b` actualizó solo este informe. No atribuir las observaciones actuales a `65e4b37` hasta verificar la instalación. El splash del commit `8814582` aún no se ha probado visualmente en un dispositivo.
 
 ## Trabajo realizado y resultados
 
@@ -29,7 +29,7 @@
 - **Repetición de A7:** permiso denegado, ubicación apagada y cámara cancelada tienen evidencia consistente en el registro, pero esas capturas son de otro Samsung y del commit `3aa8d2e`. Repetirlas en el teléfono/version acordados si se requiere validar esa entrega concreta.
 - **Casos manuales aún no verificados según el registro:** registro de cuenta nueva, login incorrecto, cierre de sesión, edición/eliminación real de cotizaciones y permisos/aislamiento de productos y cotizaciones desde la app. El tipo de cambio sin conexión también sigue sin verificar. Consultar la matriz para no duplicar los casos ya aprobados.
 - **Splash:** revisar visualmente en un teléfono la animación del commit `8814582` y confirmar su llegada al login/flujo real.
-- **Versión de entrega:** el workspace está en la rama nueva, cuyo último commit es `91d8c2d`; el hash de la app abierta no se verificó. Confirmar con Bryan la revisión que debe validarse. Después generar el APK final desde la rama acordada, instalarlo en el Samsung y comprobar que abre.
+- **Versión de entrega:** la rama nueva contiene `31af17b` (actualización documental; el código de la app no cambió en ese commit). El hash del APK abierto no se verificó. Confirmar con Bryan la revisión que debe validarse. Después generar el APK final desde la rama acordada, instalarlo en el Samsung y comprobar que abre.
 - Durante la prueba de cámara, la imagen oscura observada se explicó porque el teléfono apuntaba hacia abajo. No se considera evidencia de una falla de almacenamiento; la foto de `qasamsung` se ve correctamente.
 
 ## Alcance y estado de archivos
