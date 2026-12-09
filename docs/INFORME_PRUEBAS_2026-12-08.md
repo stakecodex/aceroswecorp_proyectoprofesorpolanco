@@ -14,7 +14,7 @@
 ## Pendientes y observaciones para Bryan
 
 - **Prueba entre dispositivos:** no se pudo abrir la cotización `Cliente Prueba QA` desde la cuenta vendedora activa del Samsung SM-S741B; no aparece en su lista. Hace falta que la cotización sea visible para esa cuenta o disponer de una cuenta de prueba autorizada que pueda consultarla. Por ello, no se confirmó el mensaje “Foto no disponible en este dispositivo”.
-- **Evidencia de persistencia:** [`A4-persistencia.png`](./evidencia/A4-persistencia.png) muestra el menú de la aplicación, no el detalle de una cotización con la foto tras reabrirla. No demuestra por sí sola el criterio de persistencia descrito en la matriz.
+- **Evidencia de persistencia:** [`A4-persistencia.png`](./evidencia/A4-persistencia.png) muestra el detalle de la cotización con su foto, no el menú de la aplicación. El cierre forzado y la reapertura previos se comprobaron por adb en esa ejecución; la imagen por sí sola no muestra ese paso.
 - Durante la prueba de cámara, la imagen oscura observada se explicó porque el teléfono apuntaba hacia abajo. No se considera evidencia de una falla de almacenamiento; la foto de `qasamsung` se ve correctamente.
 
 ## Alcance de cambios
