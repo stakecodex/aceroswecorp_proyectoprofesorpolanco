@@ -2,17 +2,18 @@
 
 **Fecha:** 08-12-2026
 **Rama nueva:** `revision-splash-y-pendientes-bryan`
-**Versión probada en el Samsung:** `65e4b37`
+**Versión observada en esta revisión:** hash del APK no verificado
 **Commit del splash:** `8814582`
 **Dispositivo de la prueba manual:** Samsung SM-S741B
 
-> El commit probado en el teléfono (`65e4b37`) es anterior al splash (`8814582`), que aún no se ha probado visualmente en un dispositivo. Confirmar con Bryan qué revisión debe usarse para la validación final.
+> El informe previo identifica `65e4b37` como la versión probada anteriormente. En esta revisión no se pudo confirmar el hash del APK que está corriendo. El workspace está en `revision-splash-y-pendientes-bryan`, con `91d8c2d` como último commit; no atribuir las observaciones actuales a `65e4b37` hasta verificar la instalación. El splash del commit `8814582` aún no se ha probado visualmente en un dispositivo.
 
 ## Trabajo realizado y resultados
 
-- En la ejecución del Samsung se confirmó la versión `65e4b37`, se compiló la app y se verificó que abre.
-- Se guardó y consultó una cotización con foto y ubicación; la foto de `qasamsung` se ve correctamente, según la aclaración del usuario.
-- En la lista se observaron una cotización de 1 unidad por `$22.134` y `qasamsung` de 2 unidades por `$44.268`. Esto es consistente con el total según cantidad, pero no confirma el recálculo en vivo al cambiar la cantidad durante la creación en `65e4b37`.
+- En la prueba anterior se documentó `65e4b37` como la versión instalada. Esta revisión no pudo volver a verificar el hash del APK.
+- En la app abierta se cambió la cantidad de 1 a 2 durante la creación y el total cambió de `$22.134` a `$44.268` antes de guardar. No se guardó una cotización nueva; esta observación confirma el recálculo en vivo en la app observada, pero no se puede atribuir a `65e4b37` sin verificar el APK.
+- Se abrió `qasamsung` en Mis cotizaciones y se observaron su foto y sus coordenadas. No se modificó ni se guardó esa cotización. La versión del APK en esta observación no quedó identificada.
+- Se abrió `Cliente Ficticio QA` y se confirmó que su detalle no muestra foto ni coordenadas; no sirve para comprobar el caso de foto creada en otro dispositivo.
 - Se revisaron las capturas A7 existentes. Los casos de permiso denegado, ubicación desactivada y cámara sin foto muestran el mensaje esperado y el guardado. Esas capturas corresponden a la ejecución documentada en el registro, realizada en un Samsung SM-S908E con el commit `3aa8d2e`; no se repitieron en el SM-S741B durante esta sesión.
 - Se implementó la animación compartida del splash: trazo láser de la “W”, chispas que siguen el trazo, relleno, aparición del texto y transición al flujo real de la app. Está en el commit `8814582`; todavía no se ha instalado ni validado visualmente en el Samsung.
 - `.\gradlew.bat :app:assembleDebug` terminó correctamente después de los cambios del splash. Esto valida el build debug, no la instalación del APK final.
@@ -20,17 +21,17 @@
 
 ## Pendientes para Bryan y para el cierre
 
-- **Entre dispositivos:** la cotización `Cliente Prueba QA` no aparece en la lista de la cuenta vendedora activa del SM-S741B. Falta hacerla accesible a una cuenta de prueba autorizada y comprobar que el teléfono muestra **“Foto no disponible en este dispositivo”**.
-- **Total dinámico (próxima comprobación de Aníbal):** en `65e4b37`, abrir Nueva cotización, elegir un producto, comparar el total con cantidad 1 y luego 2, y guardar evidencia de que el total cambia antes de guardar. Los totales ya observados en la lista son solo evidencia indirecta.
+- **Entre dispositivos:** falta que Bryan indique una cotización suya que tenga foto y sea visible para la cuenta vendedora; abrirla en el SM-S741B y comprobar que aparezca **“Foto no disponible en este dispositivo”**.
+- **Total dinámico en `65e4b37`:** el recálculo se observó en la app abierta, pero el APK no quedó identificado como `65e4b37` y no se guardó captura de esa prueba. Repetir en la versión acordada si se necesita evidencia atribuible a ese commit.
 - **Captura de login:** tomar y guardar en `docs/evidencia/` una captura limpia de la pantalla de login, sin credenciales visibles. La captura observada en esta sesión no se guardó como archivo de evidencia.
 - **Cotización de Bryan con foto:** pedirle el folio/nombre exacto de una cotización que sí tenga foto y confirmar que sea visible para la cuenta vendedora. `Cliente Ficticio QA` está sin foto y no sirve para este caso.
 - **Evidencia A4:** [`A4-persistencia.png`](./evidencia/A4-persistencia.png) muestra el menú, no el detalle de la cotización con su foto después de reabrir la app. Hay que repetir ese caso y guardar una captura que demuestre el criterio; no considerar la captura actual como evidencia suficiente.
 - **Repetición de A7:** permiso denegado, ubicación apagada y cámara cancelada tienen evidencia consistente en el registro, pero esas capturas son de otro Samsung y del commit `3aa8d2e`. Repetirlas en el teléfono/version acordados si se requiere validar esa entrega concreta.
 - **Casos manuales aún no verificados según el registro:** registro de cuenta nueva, login incorrecto, cierre de sesión, edición/eliminación real de cotizaciones y permisos/aislamiento de productos y cotizaciones desde la app. El tipo de cambio sin conexión también sigue sin verificar. Consultar la matriz para no duplicar los casos ya aprobados.
 - **Splash:** revisar visualmente en un teléfono la animación del commit `8814582` y confirmar su llegada al login/flujo real.
-- **Versión de entrega:** el Samsung se probó con `65e4b37`; la nueva rama incluye el commit de splash `8814582`. Confirmar con Bryan si esta rama es la que debe validarse. Después generar el APK final desde la rama acordada, instalarlo en el Samsung y comprobar que abre.
+- **Versión de entrega:** el workspace está en la rama nueva, cuyo último commit es `91d8c2d`; el hash de la app abierta no se verificó. Confirmar con Bryan la revisión que debe validarse. Después generar el APK final desde la rama acordada, instalarlo en el Samsung y comprobar que abre.
 - Durante la prueba de cámara, la imagen oscura observada se explicó porque el teléfono apuntaba hacia abajo. No se considera evidencia de una falla de almacenamiento; la foto de `qasamsung` se ve correctamente.
 
 ## Alcance y estado de archivos
 
-Se actualizó este informe en la rama nueva. El registro, la matriz y la carpeta de evidencias no se editaron. Los cambios de icono del launcher y los archivos `.idea` quedaron fuera de los commits de esta rama. No se cambiaron permisos o ajustes del teléfono y no se guardaron coordenadas exactas en este informe.
+Se actualizó este informe con las observaciones de esta revisión. El registro, la matriz y la carpeta de evidencias no se editaron. Los cambios de icono del launcher y los archivos `.idea` quedaron fuera de los commits de esta rama. No se cambiaron permisos o ajustes del teléfono, no se guardaron coordenadas exactas en este informe y no se guardó una cotización nueva.
