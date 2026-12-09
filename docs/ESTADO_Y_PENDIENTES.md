@@ -35,6 +35,7 @@ Las fotos se guardan en el almacenamiento privado de la aplicación (`files/foto
 - `:app:assembleDebug` correcto; 7 pruebas unitarias aprobadas; `:app:lintDebug` con 0 errores y 243 advertencias.
 - Pruebas manuales en un Samsung SM-S908E con Android 16: **A1 a A7** (vendedor) y **B1 a B4** (administrador) aprobadas. La foto de B4 la tomó el usuario en el teléfono.
 - Tipo de cambio en línea, acción "Más tarde" del diálogo y apertura del enlace HTTPS: aprobadas.
+- Foto en otro dispositivo (A4b): `COT-YCIKPX` abierta en el SM-S908E muestra "Foto no disponible en este dispositivo".
 - Pruebas funcionales **P1 a P9** del 09-12-2026 aprobadas: registro, login, recuperación, cierre de sesión, CRUD de productos y cotizaciones, Intents y tipo de cambio sin conexión.
 - APK de depuración: `app/build/outputs/apk/debug/app-debug.apk`.
 - `app/google-services.json` y `local.properties` son configuraciones locales ignoradas por Git.
@@ -47,7 +48,6 @@ Verificado en la consola de Firebase el 8-12-2026 (reglas por rol publicadas ese
 
 ### 2. Casos no verificados
 
-- Prueba entre dispositivos (A8): abrir en un segundo teléfono una cotización con foto.
 - Revisión en la consola de Firebase de la cuenta y el perfil creados en P1.
 - Entrega del correo de recuperación de contraseña.
 - Ubicación encendida pero sin lectura reciente.
