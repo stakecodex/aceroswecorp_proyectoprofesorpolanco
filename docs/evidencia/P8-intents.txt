@@ -1,0 +1,16 @@
+Intents lanzados por la app (adb logcat, ActivityTaskManager), 09-12-2026, commit 19f6e7c
+
+EXPLÍCITOS (indican la clase de destino):
+cmp=com.example.aceroswecorp/.RegistroActivity
+cmp=com.example.aceroswecorp/.MenuPrincipal
+cmp=com.example.aceroswecorp/.MainActivity
+cmp=com.example.aceroswecorp/.NuevaCotizacionActivity
+cmp=com.example.aceroswecorp/.MisCotizacionesActivity
+cmp=com.example.aceroswecorp/.ConsultaInventarioActivity
+cmp=com.example.aceroswecorp/.HistorialInventarioActivity
+cmp=com.example.aceroswecorp/.HistorialCotizacionesActivity
+cmp=com.example.aceroswecorp/.VentasDocumentosActivity
+
+IMPLÍCITOS (indican una acción; Android elige la aplicación):
+act=android.media.action.IMAGE_CAPTURE  ->  resuelto por com.sec.android.app.camera
+act=android.intent.action.VIEW dat=https://open.er-api.com/...  ->  resuelto por com.brave.browser
