@@ -2,7 +2,7 @@
 
 **Proyecto:** Aceros We-Corp
 
-**Revisión:** 08-12-2026
+**Revisión:** 09-12-2026
 
 **Alcance:** autenticación, persistencia, vistas móviles, fotos en almacenamiento local e integración del dispositivo
 **Estado:** pruebas de reglas y pruebas manuales en un teléfono ejecutadas el 08-12-2026 sobre el commit `3aa8d2e`. Quedan casos sin verificar (ver tablas). Reglas publicadas: Verificado en la consola de Firebase el 8-12-2026 (reglas por rol publicadas ese día a las 3:29 p.m., sin fecha de vencimiento). Sin captura en el repositorio.
@@ -85,6 +85,7 @@ Al completar una ejecución, registrar fecha, versión/entorno, resultado por ca
 | A5 | Nueva cotización, Inicio, Atrás. | La app se cierra. | Aprobado 08-12-2026; `A5-1-nueva-cotizacion.png`, `A5-2-inicio.png`, `A5-3-salida.txt` |
 | A6 | Inventario del vendedor, abrir el selector de categoría. | Las categorías se leen y filtran. | Aprobado 08-12-2026; `A6-categorias.png`, `A6-planchas.png` |
 | A7 | Guardar sin permiso de ubicación, con ubicación apagada y cerrando la cámara sin foto. | Se informa cada caso y la cotización se guarda. | Aprobado 08-12-2026; `A7-1c-guardada-sin-permiso.png`, `A7-2b-guardada-ubicacion-apagada.png`, `A7-3b-guardada-sin-foto.png`, `A7-4-lista-final.png` |
+| A8 | **Prueba entre dispositivos:** en el dispositivo A, guardar una cotización QA con foto usando una cuenta vendedora autorizada; en el dispositivo B, iniciar sesión con la misma cuenta y abrir ese mismo folio. | Si la foto local del dispositivo A no existe en B, mostrar “Foto no disponible en este dispositivo”; si hay coordenadas guardadas, deben seguir visibles. | **Preparación hecha 09-12-2026; resultado entre dispositivos pendiente.** Se creó `COT-YCIKPX` (`qaed0812`) en el SM-S741B; la foto se ve en ese teléfono, aunque la imagen capturada quedó oscura. Bryan debe abrir el folio con la misma cuenta vendedora (una cuenta vendedora nueva no tendrá acceso), confirmar el mensaje y enviar una captura para guardarla en `docs/evidencia/`. Las coordenadas que aparecen en el detalle no se volvieron a solicitar en esta ejecución y no se consideran verificadas. No marcar aprobado hasta observar el mensaje en el segundo dispositivo. |
 | B1 | Administrador: alternar Cotizaciones e Inventario. | No sale de las pantallas de administrador. | Aprobado 08-12-2026; `B1-1-cotizaciones.png`, `B1-4-inventario.png`, `B1-pila.txt` |
 | B2 | Editar un producto, escribir `12.500` en el precio y abrir Eliminar sin confirmar. | El precio no acepta puntos; aparece Eliminar; el producto no cambia. | Aprobado 08-12-2026; `B2-2-precio-sin-punto.png`, `B2-4-confirmacion-sin-confirmar.png`, `B2-5-producto-intacto.png` |
 | B3 | Buscar una cotización por folio `COT-`. | La lista muestra solo esa cotización. | Aprobado 08-12-2026; `B3-folio.png` |

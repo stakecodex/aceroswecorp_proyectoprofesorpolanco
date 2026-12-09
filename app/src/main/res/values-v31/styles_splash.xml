@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.Aceroswecorp.Splash" parent="Theme.Aceroswecorp">
+        <item name="android:windowBackground">@drawable/bg_splash_branding</item>
+        <item name="android:statusBarColor">@color/splash_background</item>
+        <item name="android:navigationBarColor">@color/splash_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_empty_icon</item>
+    </style>
+</resources>
